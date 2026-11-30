@@ -2,12 +2,14 @@
     X5 Holster Weapons
     Creates the player actions used by the holster system.
 
-    Actions are always registered once, but their conditions control
-    which action is visible for the current weapon state.
+    Primary weapons:
+    - Up to two rifles can be stored on the back.
+    - Put weapon on back is shown while a primary weapon is held
+      and fewer than two rifles are stored.
+    - Take weapon back retrieves the leftmost stored rifle.
 
-    - Put weapon on back: primary weapon available and not holstered.
-    - Take weapon back: a primary weapon is currently holstered.
-    - Hide weapon: only when a handgun is currently equipped.
+    Handgun:
+    - Hide weapon is shown only while a handgun is equipped.
 */
 
 if (!hasInterface) exitWith {};
@@ -46,7 +48,7 @@ private _putAction = player addAction
     false,
     true,
     "",
-    "vehicle _target == _target && {primaryWeapon _target != ''} && {isNil {_target getVariable ['X5_HolsterWeapons_Weapon', nil]}}"
+    "vehicle _target == _target && {primaryWeapon _target != ''} && {count (_target getVariable ['X5_HolsterWeapons_Slots', []]) < 2}"
 ];
 
 private _takeAction = player addAction
@@ -61,7 +63,7 @@ private _takeAction = player addAction
     false,
     true,
     "",
-    "vehicle _target == _target && {!isNil {_target getVariable ['X5_HolsterWeapons_Weapon', nil]}}"
+    "vehicle _target == _target && {count (_target getVariable ['X5_HolsterWeapons_Slots', []]) > 0}"
 ];
 
 player setVariable
