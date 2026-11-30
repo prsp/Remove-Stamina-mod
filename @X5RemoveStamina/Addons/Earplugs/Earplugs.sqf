@@ -5,13 +5,14 @@
 
     Pause/Break (DIK 197):
     - Toggle earplugs on/off.
-    - Fitted  -> volume 20%
-    - Removed -> volume 100%
+    - Fitted  -> configurable volume.
+    - Removed -> volume 100%.
 
     Notes:
     - Standalone. No CBA dependency.
     - Uses X5-specific namespace variables to avoid conflicts with other mods.
     - Prevents duplicate KeyDown handlers when the script is initialized again.
+    - Volume, fade duration and notifications are configurable from X5 Settings.
 */
 
 if (!hasInterface) exitWith {};
@@ -25,10 +26,12 @@ waitUntil
 private _display = findDisplay 46;
 
 /*
-    Configuration
+    Read current settings.
+    Defaults match the original VAS behavior.
 */
-private _earplugVolume = 0.20;
-private _fadeDuration = 2;
+private _earplugVolume = missionNamespace getVariable ["X5_Earplugs_Volume", 0.20];
+private _fadeDuration = missionNamespace getVariable ["X5_Earplugs_FadeDuration", 2];
+private _showNotifications = missionNamespace getVariable ["X5_Earplugs_ShowNotifications", true];
 
 /*
     Remove a previous handler if one exists.
@@ -48,13 +51,16 @@ missionNamespace setVariable ["X5_Earplugs_PlugState", 2];
 /*
     Initial notification.
 */
-private _plugsTakenHint =
-    "<t color='#ff9d00' size='1.3' shadow='1' shadowColor='#000000' align='center'>*** EARPLUGS RECEIVED ***</t>";
+if (_showNotifications) then
+{
+    private _plugsTakenHint =
+        "<t color='#ff9d00' size='1.3' shadow='1' shadowColor='#000000' align='center'>*** EARPLUGS RECEIVED ***</t>";
 
-private _howtoHint =
-    "<t size='1' shadow='1' shadowColor='#000000' align='center'>[PAUSE/BREAK] - INSERT / REMOVE</t>";
+    private _howtoHint =
+        "<t size='1' shadow='1' shadowColor='#000000' align='center'>[PAUSE/BREAK] - INSERT / REMOVE</t>";
 
-hint parseText (_plugsTakenHint + "<br/>" + _howtoHint);
+    hint parseText (_plugsTakenHint + "<br/>" + _howtoHint);
+};
 
 /*
     Toggle Earplugs.
@@ -68,8 +74,9 @@ private _eh = _display displayAddEventHandler
         if (_key != 197) exitWith {false};
 
         private _state = missionNamespace getVariable ["X5_Earplugs_PlugState", 2];
-        private _volume = 0.20;
-        private _fade = 2;
+        private _volume = missionNamespace getVariable ["X5_Earplugs_Volume", 0.20];
+        private _fade = missionNamespace getVariable ["X5_Earplugs_FadeDuration", 2];
+        private _showNotifications = missionNamespace getVariable ["X5_Earplugs_ShowNotifications", true];
 
         switch (_state) do
         {
@@ -79,8 +86,11 @@ private _eh = _display displayAddEventHandler
 
                 _fade fadeSound 1;
 
-                hintSilent parseText
-                "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS REMOVED</t>";
+                if (_showNotifications) then
+                {
+                    hintSilent parseText
+                    "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS REMOVED</t>";
+                };
             };
 
             case 2:
@@ -89,8 +99,11 @@ private _eh = _display displayAddEventHandler
 
                 _fade fadeSound _volume;
 
-                hintSilent parseText
-                "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS FITTED</t>";
+                if (_showNotifications) then
+                {
+                    hintSilent parseText
+                    "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS FITTED</t>";
+                };
             };
 
             default
