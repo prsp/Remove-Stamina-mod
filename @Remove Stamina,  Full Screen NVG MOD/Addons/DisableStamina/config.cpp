@@ -67,47 +67,47 @@ class X5_SettingsDialog
         class Shadow : RscText
         {
             idc = -1;
-            x = 0.325;
-            y = 0.235;
-            w = 0.36;
-            h = 0.535;
+            x = 0.245;
+            y = 0.190;
+            w = 0.51;
+            h = 0.625;
             colorBackground[] = {0,0,0,0.45};
         };
 
         class Background : RscText
         {
             idc = -1;
-            x = 0.335;
-            y = 0.245;
-            w = 0.35;
-            h = 0.515;
+            x = 0.255;
+            y = 0.200;
+            w = 0.49;
+            h = 0.605;
             colorBackground[] = {0.015,0.015,0.015,0.96};
         };
 
         class Header : RscText
         {
             idc = -1;
-            x = 0.335;
-            y = 0.245;
-            w = 0.35;
-            h = 0.065;
+            x = 0.255;
+            y = 0.200;
+            w = 0.49;
+            h = 0.075;
             text = "X5 REMOVE STAMINA";
             colorBackground[] = {0.55,0.34,0.05,1};
             colorText[] = {1,1,1,1};
-            sizeEx = 0.030;
+            sizeEx = 0.034;
             font = "PuristaMedium";
         };
 
         class HeaderRight : RscText
         {
             idc = -1;
-            x = 0.605;
-            y = 0.245;
-            w = 0.065;
-            h = 0.065;
+            x = 0.645;
+            y = 0.200;
+            w = 0.075;
+            h = 0.075;
             text = "X5";
             colorText[] = {1,0.88,0.45,1};
-            sizeEx = 0.025;
+            sizeEx = 0.029;
             font = "PuristaMedium";
             align = "right";
         };
@@ -115,32 +115,32 @@ class X5_SettingsDialog
         class Subtitle : RscText
         {
             idc = -1;
-            x = 0.365;
-            y = 0.325;
-            w = 0.29;
-            h = 0.035;
+            x = 0.285;
+            y = 0.295;
+            w = 0.43;
+            h = 0.050;
             text = "GAMEPLAY SETTINGS";
             colorText[] = {1,0.72,0.25,1};
-            sizeEx = 0.019;
+            sizeEx = 0.023;
             font = "PuristaMedium";
         };
 
         class Row1 : RscText
         {
             idc = -1;
-            x = 0.36;
-            y = 0.365;
-            w = 0.30;
-            h = 0.055;
+            x = 0.275;
+            y = 0.345;
+            w = 0.45;
+            h = 0.075;
             colorBackground[] = {0.08,0.08,0.08,1};
         };
 
         class Row2 : RscText
         {
             idc = -1;
-            x = 0.36;
+            x = 0.275;
             y = 0.425;
-            w = 0.30;
+            w = 0.45;
             h = 0.055;
             colorBackground[] = {0.055,0.055,0.055,1};
         };
@@ -148,8 +148,8 @@ class X5_SettingsDialog
         class Row3 : RscText
         {
             idc = -1;
-            x = 0.36;
-            y = 0.485;
+            x = 0.275;
+            y = 0.505;
             w = 0.30;
             h = 0.055;
             colorBackground[] = {0.08,0.08,0.08,1};
@@ -158,8 +158,8 @@ class X5_SettingsDialog
         class Row4 : RscText
         {
             idc = -1;
-            x = 0.36;
-            y = 0.545;
+            x = 0.275;
+            y = 0.585;
             w = 0.30;
             h = 0.055;
             colorBackground[] = {0.055,0.055,0.055,1};
@@ -168,8 +168,8 @@ class X5_SettingsDialog
         class Row5 : RscText
         {
             idc = -1;
-            x = 0.36;
-            y = 0.605;
+            x = 0.275;
+            y = 0.665;
             w = 0.30;
             h = 0.055;
             colorBackground[] = {0.08,0.08,0.08,1};
@@ -178,13 +178,13 @@ class X5_SettingsDialog
         class Footer : RscText
         {
             idc = -1;
-            x = 0.36;
-            y = 0.705;
+            x = 0.275;
+            y = 0.790;
             w = 0.30;
-            h = 0.025;
+            h = 0.050;
             text = "Settings are saved to your Arma 3 profile.";
             colorText[] = {0.55,0.55,0.55,1};
-            sizeEx = 0.015;
+            sizeEx = 0.017;
             align = "center";
         };
     };
@@ -194,41 +194,41 @@ class X5_SettingsDialog
         class RemoveStaminaLabel : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.375;
-            w = 0.21;
-            h = 0.028;
+            x = 0.295;
+            y = 0.355;
+            w = 0.32;
+            h = 0.034;
             text = "REMOVE STAMINA";
             colorText[] = {1,1,1,1};
-            sizeEx = 0.019;
+            sizeEx = 0.023;
             font = "PuristaMedium";
         };
 
         class RemoveStaminaDesc : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.400;
-            w = 0.21;
-            h = 0.020;
+            x = 0.295;
+            y = 0.390;
+            w = 0.32;
+            h = 0.025;
             text = "Disable stamina drain";
             colorText[] = {0.60,0.60,0.60,1};
-            sizeEx = 0.014;
+            sizeEx = 0.017;
         };
 
         class RemoveStamina : RscCheckbox
         {
             idc = 1001;
-            x = 0.615;
-            y = 0.375;
-            w = 0.030;
+            x = 0.665;
+            y = 0.355;
+            w = 0.040;
             h = 0.030;
         };
 
         class RemoveFatigueLabel : RscText
         {
             idc = -1;
-            x = 0.375;
+            x = 0.295;
             y = 0.435;
             w = 0.21;
             h = 0.028;
@@ -241,8 +241,8 @@ class X5_SettingsDialog
         class RemoveFatigueDesc : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.460;
+            x = 0.295;
+            y = 0.470;
             w = 0.21;
             h = 0.020;
             text = "Disable fatigue effects";
@@ -253,7 +253,7 @@ class X5_SettingsDialog
         class RemoveFatigue : RscCheckbox
         {
             idc = 1002;
-            x = 0.615;
+            x = 0.665;
             y = 0.435;
             w = 0.030;
             h = 0.030;
@@ -262,8 +262,8 @@ class X5_SettingsDialog
         class NoWeaponSwayLabel : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.495;
+            x = 0.295;
+            y = 0.515;
             w = 0.21;
             h = 0.028;
             text = "NO WEAPON SWAY";
@@ -275,8 +275,8 @@ class X5_SettingsDialog
         class NoWeaponSwayDesc : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.520;
+            x = 0.295;
+            y = 0.550;
             w = 0.21;
             h = 0.020;
             text = "Maximum aim stability";
@@ -287,7 +287,7 @@ class X5_SettingsDialog
         class NoWeaponSway : RscCheckbox
         {
             idc = 1003;
-            x = 0.615;
+            x = 0.665;
             y = 0.495;
             w = 0.030;
             h = 0.030;
@@ -296,8 +296,8 @@ class X5_SettingsDialog
         class AffectAI_Label : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.555;
+            x = 0.295;
+            y = 0.595;
             w = 0.21;
             h = 0.028;
             text = "AFFECT AI TEAMMATES";
@@ -309,8 +309,8 @@ class X5_SettingsDialog
         class AffectAIDesc : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.580;
+            x = 0.295;
+            y = 0.630;
             w = 0.21;
             h = 0.020;
             text = "Apply settings to group AI";
@@ -321,7 +321,7 @@ class X5_SettingsDialog
         class AffectAI : RscCheckbox
         {
             idc = 1004;
-            x = 0.615;
+            x = 0.665;
             y = 0.555;
             w = 0.030;
             h = 0.030;
@@ -330,8 +330,8 @@ class X5_SettingsDialog
         class ReapplyRespawnLabel : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.615;
+            x = 0.295;
+            y = 0.675;
             w = 0.21;
             h = 0.028;
             text = "REAPPLY ON RESPAWN";
@@ -343,8 +343,8 @@ class X5_SettingsDialog
         class ReapplyRespawnDesc : RscText
         {
             idc = -1;
-            x = 0.375;
-            y = 0.640;
+            x = 0.295;
+            y = 0.710;
             w = 0.21;
             h = 0.020;
             text = "Restore settings after death";
@@ -355,7 +355,7 @@ class X5_SettingsDialog
         class ReapplyRespawn : RscCheckbox
         {
             idc = 1005;
-            x = 0.615;
+            x = 0.665;
             y = 0.615;
             w = 0.030;
             h = 0.030;
@@ -365,15 +365,15 @@ class X5_SettingsDialog
         {
             idc = 2001;
             x = 0.375;
-            y = 0.670;
-            w = 0.135;
+            y = 0.750;
+            w = 0.18;
             h = 0.040;
             text = "SAVE SETTINGS";
             colorText[] = {1,1,1,1};
             colorBackground[] = {0.55,0.34,0.05,1};
             colorBackgroundActive[] = {0.72,0.48,0.08,1};
             colorFocused[] = {1,0.88,0.45,1};
-            sizeEx = 0.018;
+            sizeEx = 0.021;
             font = "PuristaMedium";
             action = "call X5_fnc_saveSettings;";
         };
@@ -381,15 +381,15 @@ class X5_SettingsDialog
         class Cancel : RscButton
         {
             idc = 2002;
-            x = 0.520;
-            y = 0.670;
-            w = 0.135;
+            x = 0.485;
+            y = 0.750;
+            w = 0.18;
             h = 0.040;
             text = "CANCEL";
             colorText[] = {0.85,0.85,0.85,1};
             colorBackground[] = {0.12,0.12,0.12,1};
             colorBackgroundActive[] = {0.22,0.22,0.22,1};
-            sizeEx = 0.018;
+            sizeEx = 0.021;
             font = "PuristaMedium";
             action = "closeDialog 0;";
         };
