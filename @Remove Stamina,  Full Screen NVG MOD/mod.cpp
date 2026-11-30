@@ -1,5 +1,5 @@
 name = "Disable Stamina";
-author = "XFiRE ARMY";
+author = "X5XFiRE";
 picture = "logo.paa";
 logoSmall = "";
 logo = "logo.paa";
