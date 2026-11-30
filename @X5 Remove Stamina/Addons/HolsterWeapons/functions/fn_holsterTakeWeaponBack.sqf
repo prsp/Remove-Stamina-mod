@@ -1,18 +1,17 @@
 /*
     X5 Holster Weapons
 
-    Takes the stored rifle from the back and swaps it with the
-    rifle currently in the player's hands.
+    Retrieves the leftmost stored primary weapon first.
 
-    Example:
-        Rifle A = stored on back
-        Rifle B = currently equipped
-        Take weapon back
-            -> Rifle A becomes equipped
-            -> Rifle B becomes the stored back weapon
+    If two rifles are stored:
+        Left back  = Rifle A
+        Right back = Rifle B
 
-    This prevents the currently equipped primary weapon from being
-    silently deleted when the stored weapon is restored.
+    Take weapon back:
+        Hand = Rifle A
+        Right back = Rifle B
+
+    The handgun and its inventory state are not touched.
 */
 
 params ["_unit"];
@@ -21,18 +20,18 @@ if (isNull _unit) exitWith {};
 if (!local _unit) exitWith {};
 if (vehicle _unit != _unit) exitWith {};
 
-private _storedData = _unit getVariable ["X5_HolsterWeapons_Weapon", nil];
-if (isNil "_storedData") exitWith {};
+private _slots = _unit getVariable ["X5_HolsterWeapons_Slots", []];
+if ((count _slots) == 0) exitWith {};
 
+private _slot = _slots select 0;
+private _storedData = _slot select 0;
+private _holder = _slot select 1;
 private _storedWeapon = _storedData select 0;
-private _holder = _unit getVariable ["X5_HolsterWeapons_Holder", objNull];
 
-/*
-    Save the weapon currently in the player's hands before replacing it.
-    This is the weapon that must remain on the back after the swap.
-*/
-private _currentData = [];
+if (isNull _holder) exitWith {};
+
 private _currentWeapon = primaryWeapon _unit;
+private _currentData = [];
 
 if (_currentWeapon != "") then
 {
@@ -45,7 +44,8 @@ if (_currentWeapon != "") then
 };
 
 /*
-    Stop the placement updater before changing the holder.
+    If another primary weapon is currently equipped, do not destroy it.
+    Move it into the left back slot that is being freed.
 */
 private _eh = _unit getVariable ["X5_HolsterWeapons_EachFrameEH", -1];
 
@@ -54,18 +54,11 @@ if (_eh >= 0) then
     removeMissionEventHandler ["EachFrame", _eh];
 };
 
-/*
-    Remove the currently equipped rifle first.
-    It will be transferred into the existing back holder.
-*/
 if (_currentWeapon != "") then
 {
     _unit removeWeapon _currentWeapon;
 };
 
-/*
-    Restore the stored rifle into the player's primary weapon slot.
-*/
 _unit addWeapon _storedWeapon;
 removeAllPrimaryWeaponItems _unit;
 
@@ -74,74 +67,81 @@ for "_i" from 1 to ((count _storedData) - 1) do
     _unit addWeaponItem [_storedWeapon, _storedData select _i];
 };
 
-/*
-    If the player had another primary weapon, replace the visible weapon
-    in the existing holder with that weapon.
-
-    The holder remains attached to the player, so the original
-    back-placement/orientation is preserved.
-*/
-if (
-    !isNull _holder
-    && {!(_currentData isEqualTo [])}
-) then
+if (!(_currentData isEqualTo [])) then
 {
     clearWeaponCargoGlobal _holder;
     _holder addWeaponWithAttachmentsCargoGlobal [_currentData, 1];
 
-    /*
-        Keep the holder associated with the new back weapon.
-        The variable is updated so another Take/Put cycle remains valid.
-    */
-    _unit setVariable ["X5_HolsterWeapons_Weapon", _currentData];
+    _slots set [0, [_currentData, _holder, 0]];
 }
 else
 {
-    /*
-        No weapon was in the player's hands, so the back holder
-        can simply be removed.
-    */
-    if (!isNull _holder) then
-    {
-        detach _holder;
-        deleteVehicle _holder;
-    };
-
-    _unit setVariable ["X5_HolsterWeapons_Holder", nil];
-    _unit setVariable ["X5_HolsterWeapons_Weapon", nil];
+    detach _holder;
+    deleteVehicle _holder;
+    _slots deleteAt 0;
 };
 
 /*
-    Re-enable the original back-weapon orientation updater if
-    the holder is still being used.
+    If a right-side weapon remains, move its holder into the left
+    position so the next weapon is always the first one retrieved.
 */
-if (!isNull (_unit getVariable ["X5_HolsterWeapons_Holder", objNull])) then
+if ((count _slots) > 0) then
+{
+    private _remaining = _slots select 0;
+    private _remainingHolder = _remaining select 1;
+
+    if (!isNull _remainingHolder) then
+    {
+        _remainingHolder attachTo
+        [
+            _unit,
+            [-0.16, -0.03, -0.03],
+            "launcher"
+        ];
+
+        _remaining set [2, 0];
+        _slots set [0, _remaining];
+    };
+};
+
+_unit setVariable ["X5_HolsterWeapons_Slots", _slots];
+
+if ((count _slots) > 0) then
 {
     private _newEH = addMissionEventHandler
     [
         "EachFrame",
         {
             private _unit = player;
-            private _holder = _unit getVariable ["X5_HolsterWeapons_Holder", objNull];
+            private _slots = _unit getVariable ["X5_HolsterWeapons_Slots", []];
 
-            if (isNull _holder) exitWith
+            if ((count _slots) == 0) exitWith
             {
                 removeMissionEventHandler ["EachFrame", _thisEventHandler];
+                _unit setVariable ["X5_HolsterWeapons_EachFrameEH", nil];
             };
 
-            _holder setVectorDirAndUp
-            [
+            private _dir =
                 (
                     (_unit selectionPosition "rightShoulder")
                     vectorAdd [-0.10, -0.11, -0.05]
                 )
                 vectorFromTo
-                (_unit selectionPosition "leftShoulder"),
+                (_unit selectionPosition "leftShoulder");
 
+            private _up =
                 (_unit selectionPosition "spine3")
                 vectorFromTo
-                (_unit selectionPosition "launcher")
-            ];
+                (_unit selectionPosition "launcher");
+
+            {
+                private _holder = _x select 1;
+
+                if (!isNull _holder) then
+                {
+                    _holder setVectorDirAndUp [_dir, _up];
+                };
+            } forEach _slots;
         }
     ];
 
