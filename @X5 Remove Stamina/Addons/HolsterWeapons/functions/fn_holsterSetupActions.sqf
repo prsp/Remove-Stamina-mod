@@ -1,6 +1,10 @@
 /*
     X5 Holster Weapons
     Creates the player actions used by the holster system.
+
+    The action conditions are intentionally simple.
+    Weapon-state validation is handled by the called functions.
+    This avoids nested string parsing issues in addAction conditions.
 */
 
 if (!hasInterface) exitWith {};
@@ -23,8 +27,8 @@ private _hideAction = player addAction
     0,
     false,
     true,
-    "buldTerrainShowNode",
-    "vehicle _target == _target && currentWeapon _target != "" && currentWeapon _target != binocular _target"
+    "",
+    "vehicle _target == _target"
 ];
 
 private _putAction = player addAction
@@ -38,8 +42,8 @@ private _putAction = player addAction
     1,
     false,
     true,
-    "SwitchWeapon",
-    "vehicle _target == _target && primaryWeapon _target != "" && isNil { _target getVariable [""X5_HolsterWeapons_Weapon"", nil] }"
+    "",
+    "vehicle _target == _target"
 ];
 
 private _takeAction = player addAction
@@ -53,8 +57,8 @@ private _takeAction = player addAction
     1,
     false,
     true,
-    "SwitchWeapon",
-    "vehicle _target == _target && !isNil { _target getVariable [""X5_HolsterWeapons_Weapon"", nil] }"
+    "",
+    "vehicle _target == _target"
 ];
 
 player setVariable
