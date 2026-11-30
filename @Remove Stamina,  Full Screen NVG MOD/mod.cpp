@@ -1,11 +1,11 @@
-name = "Disable Stamina";
+name = "X5 Remove Stamina";
 author = "X5XFiRE";
 picture = "logo.paa";
 logoSmall = "";
 logo = "logo.paa";
 actionName = "Steam";
-action = "http://steamcommunity.com/id/Liberral/myworkshopfiles/?appid=107410";
-tooltipOwned = "Remove Stamina, Disable Fatigue, CustomAimCoef.";
-overview = "Remove Stamina, Disable Fatigue, CustomAimCoef for Scenario Mission or Campaign Mission. Work on SP and MP";
+action = "https://steamcommunity.com/workshop/?appid=107410";
+tooltipOwned = "Disable player stamina and fatigue.";
+overview = "Standalone mod that disables player stamina and fatigue in SP and MP missions. No CBA dependency.";
 hideName = 0;
 hidePicture = 0;
