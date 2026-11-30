@@ -96,15 +96,15 @@ private _eh = addMissionEventHandler
         _holder setVectorDirAndUp
         [
             (
-                (selectionPosition _unit "rightShoulder")
+                (_unit selectionPosition "rightShoulder")
                 vectorAdd [-0.10, -0.11, -0.05]
             )
             vectorFromTo
-            (selectionPosition _unit "leftShoulder"),
+            (_unit selectionPosition "leftShoulder"),
 
-            (selectionPosition _unit "spine3")
+            (_unit selectionPosition "spine3")
             vectorFromTo
-            (selectionPosition _unit "launcher")
+            (_unit selectionPosition "launcher")
         ];
     }
 ];
