@@ -1,15 +1,16 @@
 /*
     X5 Holster Weapons
+    Author: X5XFiRE
 
-    Stores up to two primary weapons on the player's back:
-    - Slot 0 = left side
-    - Slot 1 = right side
+    Stores up to two primary weapons on the player's back.
 
-    The handgun remains available in the player's hands after a
-    primary weapon is put away.
+    Positioning is based directly on the original AALSSW.sqf:
+    - Weapon_Empty attached to the player's "launcher" selection.
+    - EachFrame orientation uses rightShoulder, leftshoulder,
+      spine3 and launcher selection positions.
 
-    Placement is based on the original AALSSW shoulder/spine
-    vector calculation.
+    Slot 0 uses the original AALSSW positioning.
+    Slot 1 mirrors the same shoulder orientation for a second rifle.
 */
 
 params ["_unit"];
@@ -20,6 +21,7 @@ if (vehicle _unit != _unit) exitWith {};
 if (primaryWeapon _unit == "") exitWith {};
 
 private _slots = _unit getVariable ["X5_HolsterWeapons_Slots", []];
+
 if ((count _slots) >= 2) exitWith {};
 
 private _primaryWeapon = [];
@@ -38,8 +40,7 @@ private _baseWeapon = _primaryWeapon select 0;
 private _slotIndex = count _slots;
 
 /*
-    Create a temporary VirtualMan_F exactly as the original script did.
-    Arma's PutWeapon action fills Weapon_Empty with the real weapon model.
+    Create the temporary weapon carrier exactly like AALSSW.
 */
 private _man = createAgent
 [
@@ -63,62 +64,76 @@ for "_i" from 1 to ((count _primaryWeapon) - 1) do
 };
 
 /*
-    Keep the original attachment method, but use separate lateral
-    offsets for the left and right back slots.
-*/
-/*
-    AALSSW-style weapon placement.
+    ORIGINAL AALSSW POSITION:
+        attachTo [player,[0.05,-0.03,-0.03],"launcher"];
 
-    The important part here is the weapon-holder orientation.
-    Do NOT use the launcher selection / vectorFromTo calculation:
-    that produces the extreme vertical/sideways placement seen in testing.
-
-    Use the soldier shoulder proxy as the attachment point, then
-    apply the same holder orientation pattern used by the original
-    style of holster scripts.
+    For the second slot we use the same attachment point with a
+    small mirrored lateral offset. The orientation itself is also
+    mirrored so the two rifles can occupy opposite sides.
 */
-private _selection = ["leftshoulder", "rightshoulder"] select _slotIndex;
+private _attachOffset =
+    if (_slotIndex == 0) then
+    {
+        [0.05, -0.03, -0.03]
+    }
+    else
+    {
+        [-0.05, -0.03, -0.03]
+    };
 
 private _holder = "Weapon_Empty" createVehicle (getPosATL _unit);
 
 _holder attachTo
 [
     _unit,
-    [0, -0.20, 0],
-    _selection
+    _attachOffset,
+    "launcher"
 ];
-
-_holder setDir 290;
-_holder setVectorUp [0, -1, 0.9];
 
 _holder setVariable ["X5_HolsterWeapons_Holder", true, true];
 
 /*
-    Keep the holder attached to the shoulder proxy.
-    No EachFrame vector calculation is needed; attachTo follows
-    the unit's animation automatically.
+    This is the original AALSSW orientation calculation.
+
+    Slot 0 = exact original orientation.
+    Slot 1 = mirrored shoulder direction for the second rifle.
 */
-private _eh = _unit getVariable ["X5_HolsterWeapons_EachFrameEH", -1];
+private _eh = addMissionEventHandler
+[
+    "EachFrame",
+    {
+        params ["_unit", "_holder", "_slotIndex"];
 
-if (_eh < 0) then
-{
-    _eh = addMissionEventHandler
-    [
-        "EachFrame",
+        if (isNull _unit || {isNull _holder}) exitWith {};
+
+        private _rightShoulder = _unit selectionPosition "rightShoulder";
+        private _leftShoulder = _unit selectionPosition "leftshoulder";
+        private _spine3 = _unit selectionPosition "spine3";
+        private _launcher = _unit selectionPosition "launcher";
+
+        if (_slotIndex == 0) then
         {
-            private _unit = player;
-            private _slots = _unit getVariable ["X5_HolsterWeapons_Slots", []];
-
-            if ((count _slots) == 0) exitWith
-            {
-                removeMissionEventHandler ["EachFrame", _thisEventHandler];
-                _unit setVariable ["X5_HolsterWeapons_EachFrameEH", nil];
-            };
+            _holder setVectorDirAndUp
+            [
+                ((_rightShoulder vectorAdd [-0.10, -0.11, -0.05])
+                    vectorFromTo
+                _leftShoulder),
+                _spine3 vectorFromTo _launcher
+            ];
         }
-    ];
-
-    _unit setVariable ["X5_HolsterWeapons_EachFrameEH", _eh];
-};
+        else
+        {
+            _holder setVectorDirAndUp
+            [
+                ((_leftShoulder vectorAdd [0.10, -0.11, -0.05])
+                    vectorFromTo
+                _rightShoulder),
+                _spine3 vectorFromTo _launcher
+            ];
+        };
+    },
+    [_unit, _holder, _slotIndex]
+];
 
 _man action ["PutWeapon", _holder, primaryWeapon _man];
 
@@ -126,7 +141,7 @@ private _timeout = diag_tickTime + 2;
 
 waitUntil
 {
-    sleep 0.01;
+    sleep 0.001;
 
     (
         !isNull _holder
@@ -141,22 +156,17 @@ deleteVehicle _man;
 
 if (isNull _holder || {count (weaponCargo _holder) == 0}) exitWith
 {
-    if (_eh >= 0 && {(count (_unit getVariable ["X5_HolsterWeapons_Slots", []])) == 0}) then
-    {
-        removeMissionEventHandler ["EachFrame", _eh];
-        _unit setVariable ["X5_HolsterWeapons_EachFrameEH", nil];
-    };
-
+    removeMissionEventHandler ["EachFrame", _eh];
     deleteVehicle _holder;
 };
 
 private _newSlots = +_slots;
-_newSlots pushBack [_primaryWeapon, _holder, _slotIndex];
+_newSlots pushBack [_primaryWeapon, _holder, _slotIndex, _eh];
 
 _unit setVariable ["X5_HolsterWeapons_Slots", _newSlots];
 
 /*
-    The real primary weapon is removed only after the visible copy
-    has successfully been created.
+    Remove the real primary only after the visible weapon holder
+    has successfully received the weapon.
 */
 _unit removeWeapon _baseWeapon;
