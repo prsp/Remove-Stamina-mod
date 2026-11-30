@@ -13,7 +13,7 @@
     - Uses X5-specific namespace variables to avoid conflicts with other mods.
     - Prevents duplicate KeyDown handlers when the script is initialized again.
     - Volume, fade duration and notifications are configurable from X5 Settings.
-    - Notifications automatically hide after 2 seconds.
+    - HUD notifications are handled by the X5 RscTitles system.
 */
 
 if (!hasInterface) exitWith {};
@@ -54,13 +54,8 @@ missionNamespace setVariable ["X5_Earplugs_PlugState", 2];
 */
 if (_showNotifications) then
 {
-    private _plugsTakenHint =
-        "<t color='#ff9d00' size='1.3' shadow='1' shadowColor='#000000' align='center'>*** EARPLUGS RECEIVED ***</t>";
-
-    private _howtoHint =
-        "<t size='1' shadow='1' shadowColor='#000000' align='center'>[PAUSE/BREAK] - INSERT / REMOVE</t>";
-
-    hint parseText (_plugsTakenHint + "<br/>" + _howtoHint);
+    hintSilent parseText
+    "<t color='#ff9d00' size='1.3' shadow='1' shadowColor='#000000' align='center'>*** EARPLUGS RECEIVED ***</t>";
 
     private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
     missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
@@ -104,23 +99,7 @@ private _eh = _display displayAddEventHandler
 
                 if (_showNotifications) then
                 {
-                    hintSilent parseText
-                    "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS REMOVED</t>";
-
-                    private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
-                    missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
-
-                    [_hintToken] spawn
-                    {
-                        params ["_token"];
-
-                        sleep 2;
-
-                        if ((missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) isEqualTo _token) then
-                        {
-                            hintSilent "";
-                        };
-                    };
+                    ["REMOVED"] call X5Earplugs_fnc_showNotification;
                 };
             };
 
@@ -132,23 +111,7 @@ private _eh = _display displayAddEventHandler
 
                 if (_showNotifications) then
                 {
-                    hintSilent parseText
-                    "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS FITTED</t>";
-
-                    private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
-                    missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
-
-                    [_hintToken] spawn
-                    {
-                        params ["_token"];
-
-                        sleep 2;
-
-                        if ((missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) isEqualTo _token) then
-                        {
-                            hintSilent "";
-                        };
-                    };
+                    ["FITTED"] call X5Earplugs_fnc_showNotification;
                 };
             };
 
