@@ -5,10 +5,12 @@
     Standalone - no CBA dependency.
 
     Purpose:
-    - Disable the player's Stamina system.
-    - Disable the player's Fatigue system.
+    - Disable Stamina for the player.
+    - Disable Fatigue for the player.
+    - Disable Stamina/Fatigue for AI teammates in the player's group.
     - Reset current fatigue to zero.
     - Re-apply the settings after Respawn.
+    - Apply the settings to AI that join the group later.
 */
 
 if (!hasInterface) exitWith {};
@@ -18,18 +20,45 @@ waitUntil
     !isNull player
 };
 
-private _disableStaminaAndFatigue =
+private _applyToLocalUnit =
 {
     params ["_unit"];
 
     if (isNull _unit) exitWith {};
+    if (!local _unit) exitWith {};
 
-    _unit enableStamina false;
-    _unit enableFatigue false;
-    _unit setFatigue 0;
+    [_unit] call X5_fnc_disableUnit;
 };
 
-[player] call _disableStaminaAndFatigue;
+private _applyToCurrentGroup =
+{
+    private _group = group player;
+
+    {
+        [_x] call _applyToLocalUnit;
+    } forEach (units _group);
+
+    if (isNil {_group getVariable "X5_RemoveStamina_UnitJoinedEH"}) then
+    {
+        private _eh = _group addEventHandler
+        [
+            "UnitJoined",
+            {
+                params ["_group", "_newUnit"];
+
+                if (local _newUnit) then
+                {
+                    [_newUnit] call X5_fnc_disableUnit;
+                };
+            }
+        ];
+
+        _group setVariable ["X5_RemoveStamina_UnitJoinedEH", _eh];
+    };
+};
+
+[player] call _applyToLocalUnit;
+call _applyToCurrentGroup;
 
 player addEventHandler
 [
@@ -37,15 +66,33 @@ player addEventHandler
     {
         params ["_unit"];
 
-        [_unit] call
+        [_unit] call X5_fnc_disableUnit;
+
+        private _group = group _unit;
+
         {
-            params ["_unit"];
+            if (local _x) then
+            {
+                [_x] call X5_fnc_disableUnit;
+            };
+        } forEach (units _group);
 
-            if (isNull _unit) exitWith {};
+        if (isNil {_group getVariable "X5_RemoveStamina_UnitJoinedEH"}) then
+        {
+            private _eh = _group addEventHandler
+            [
+                "UnitJoined",
+                {
+                    params ["_group", "_newUnit"];
 
-            _unit enableStamina false;
-            _unit enableFatigue false;
-            _unit setFatigue 0;
+                    if (local _newUnit) then
+                    {
+                        [_newUnit] call X5_fnc_disableUnit;
+                    };
+                }
+            ];
+
+            _group setVariable ["X5_RemoveStamina_UnitJoinedEH", _eh];
         };
     }
 ];
