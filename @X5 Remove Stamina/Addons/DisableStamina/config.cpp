@@ -94,7 +94,7 @@ class X5_SettingsDialog
             text = "X5 REMOVE STAMINA";
             colorBackground[] = {0.55,0.34,0.05,1};
             colorText[] = {1,1,1,1};
-            sizeEx = 0.034;
+            sizeEx = 0.040;
             font = "PuristaMedium";
         };
 
@@ -107,7 +107,7 @@ class X5_SettingsDialog
             h = 0.075;
             text = "X5";
             colorText[] = {1,0.88,0.45,1};
-            sizeEx = 0.029;
+            sizeEx = 0.034;
             font = "PuristaMedium";
             align = "right";
         };
@@ -121,7 +121,7 @@ class X5_SettingsDialog
             h = 0.050;
             text = "GAMEPLAY SETTINGS";
             colorText[] = {1,0.72,0.25,1};
-            sizeEx = 0.023;
+            sizeEx = 0.028;
             font = "PuristaMedium";
         };
 
@@ -184,7 +184,7 @@ class X5_SettingsDialog
             h = 0.050;
             text = "Settings are saved to your Arma 3 profile.";
             colorText[] = {0.55,0.55,0.55,1};
-            sizeEx = 0.017;
+            sizeEx = 0.020;
             align = "center";
         };
     };
@@ -197,10 +197,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.355;
             w = 0.32;
-            h = 0.034;
+            h = 0.040;
             text = "REMOVE STAMINA";
             colorText[] = {1,1,1,1};
-            sizeEx = 0.023;
+            sizeEx = 0.028;
             font = "PuristaMedium";
         };
 
@@ -210,7 +210,7 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.390;
             w = 0.32;
-            h = 0.025;
+            h = 0.029;
             text = "Disable stamina drain";
             colorText[] = {0.60,0.60,0.60,1};
             sizeEx = 0.017;
@@ -231,10 +231,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.435;
             w = 0.32;
-            h = 0.034;
+            h = 0.040;
             text = "REMOVE FATIGUE";
             colorText[] = {1,1,1,1};
-            sizeEx = 0.019;
+            sizeEx = 0.027;
             font = "PuristaMedium";
         };
 
@@ -244,10 +244,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.470;
             w = 0.32;
-            h = 0.025;
+            h = 0.029;
             text = "Disable fatigue effects";
             colorText[] = {0.60,0.60,0.60,1};
-            sizeEx = 0.014;
+            sizeEx = 0.019;
         };
 
         class RemoveFatigue : RscCheckbox
@@ -265,10 +265,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.515;
             w = 0.32;
-            h = 0.034;
+            h = 0.040;
             text = "NO WEAPON SWAY";
             colorText[] = {1,1,1,1};
-            sizeEx = 0.019;
+            sizeEx = 0.027;
             font = "PuristaMedium";
         };
 
@@ -278,10 +278,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.550;
             w = 0.32;
-            h = 0.025;
+            h = 0.029;
             text = "Maximum aim stability";
             colorText[] = {0.60,0.60,0.60,1};
-            sizeEx = 0.014;
+            sizeEx = 0.019;
         };
 
         class NoWeaponSway : RscCheckbox
@@ -299,10 +299,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.595;
             w = 0.32;
-            h = 0.034;
+            h = 0.040;
             text = "AFFECT AI TEAMMATES";
             colorText[] = {1,1,1,1};
-            sizeEx = 0.019;
+            sizeEx = 0.027;
             font = "PuristaMedium";
         };
 
@@ -312,10 +312,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.630;
             w = 0.32;
-            h = 0.025;
+            h = 0.029;
             text = "Apply settings to group AI";
             colorText[] = {0.60,0.60,0.60,1};
-            sizeEx = 0.014;
+            sizeEx = 0.019;
         };
 
         class AffectAI : RscCheckbox
@@ -333,10 +333,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.675;
             w = 0.32;
-            h = 0.034;
+            h = 0.040;
             text = "REAPPLY ON RESPAWN";
             colorText[] = {1,1,1,1};
-            sizeEx = 0.019;
+            sizeEx = 0.027;
             font = "PuristaMedium";
         };
 
@@ -346,10 +346,10 @@ class X5_SettingsDialog
             x = 0.295;
             y = 0.710;
             w = 0.32;
-            h = 0.025;
+            h = 0.029;
             text = "Restore settings after death";
             colorText[] = {0.60,0.60,0.60,1};
-            sizeEx = 0.014;
+            sizeEx = 0.019;
         };
 
         class ReapplyRespawn : RscCheckbox
