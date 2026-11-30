@@ -100,7 +100,7 @@ private _eh = _display displayAddEventHandler
                 if (_showNotifications) then
                 {
                     hintSilent parseText
-                    "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS REMOVED</t>";
+                    "<t color='#ff3333' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS REMOVED</t>";
 
                     private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
                     missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
@@ -128,7 +128,7 @@ private _eh = _display displayAddEventHandler
                 if (_showNotifications) then
                 {
                     hintSilent parseText
-                    "<t color='#ff9d00' size='1.2' shadow='2' shadowColor='#000000' align='center'>EARPLUGS FITTED</t>";
+                    "<t color='#ff3333' size='1.2' shadow='2' shadowColor='#000000' align='center'>EARPLUGS FITTED</t>";
 
                     private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
                     missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
