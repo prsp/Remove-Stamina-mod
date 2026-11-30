@@ -65,22 +65,35 @@ private _applyToCurrentGroup =
     };
 };
 
+private _addSettingsAction =
+{
+    private _oldAction = player getVariable ["X5_RemoveStamina_SettingsAction", -1];
+
+    if (_oldAction >= 0) then
+    {
+        player removeAction _oldAction;
+    };
+
+    private _action = player addAction
+    [
+        "<t color='#FF3333' shadow='2'>X5 Remove Stamina Settings</t>",
+        {
+            [] call X5_fnc_openSettings;
+        },
+        nil,
+        10,
+        false,
+        true,
+        "User1",
+        "true"
+    ];
+
+    player setVariable ["X5_RemoveStamina_SettingsAction", _action];
+};
+
 [player] call _applyToLocalUnit;
 call _applyToCurrentGroup;
-
-player addAction
-[
-    <t color='#FF3333' shadow='2'>X5 Remove Stamina Settings</t>,
-    {
-        [] call X5_fnc_openSettings;
-    },
-    nil,
-    10,
-    false,
-    true,
-    "User1",
-    "true"
-];
+call _addSettingsAction;
 
 player addEventHandler
 [
@@ -126,9 +139,16 @@ player addEventHandler
             };
         };
 
-        _unit addAction
+        private _oldAction = _unit getVariable ["X5_RemoveStamina_SettingsAction", -1];
+
+        if (_oldAction >= 0) then
+        {
+            _unit removeAction _oldAction;
+        };
+
+        private _action = _unit addAction
         [
-            <t color='#FF3333' shadow='2'>X5 Remove Stamina Settings</t>,
+            "<t color='#FF3333' shadow='2'>X5 Remove Stamina Settings</t>",
             {
                 [] call X5_fnc_openSettings;
             },
@@ -139,5 +159,7 @@ player addEventHandler
             "User1",
             "true"
         ];
+
+        _unit setVariable ["X5_RemoveStamina_SettingsAction", _action];
     }
 ];
