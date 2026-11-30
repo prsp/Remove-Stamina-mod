@@ -2,8 +2,8 @@ name = "X5 Remove Stamina";
 author = "X5XFiRE";
 
 picture = "picture.jpg";
-logoSmall = "logo.paa";
-logo = "logo.paa";
+logoSmall = "logoSmall.jpg";
+logo = "logoSmall.jpg";
 
 actionName = "Steam";
 action = "https://steamcommunity.com/workshop/?appid=107410";
