@@ -17,7 +17,7 @@ class CfgFunctions
     {
         class RemoveStamina
         {
-            file = "\X5_RemoveStamina\functions";
+            file = "\DisableStamina\functions";
 
             class init
             {
