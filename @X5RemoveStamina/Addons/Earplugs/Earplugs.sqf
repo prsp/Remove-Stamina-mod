@@ -55,7 +55,7 @@ missionNamespace setVariable ["X5_Earplugs_PlugState", 2];
 if (_showNotifications) then
 {
     hintSilent parseText
-    "<t color='#ff9d00' size='1.3' shadow='1' shadowColor='#000000' align='center'>*** EARPLUGS RECEIVED ***</t>";
+    "<t color='#ff3333' size='1.3' shadow='1' shadowColor='#000000' align='center'>*** EARPLUGS RECEIVED ***</t>";
 
     private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
     missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
