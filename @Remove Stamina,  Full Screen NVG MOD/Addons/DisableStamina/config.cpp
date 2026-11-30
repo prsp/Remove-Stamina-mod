@@ -5,10 +5,7 @@ class CfgPatches
         name = "X5 Remove Stamina";
         author = "X5XFiRE";
         requiredVersion = 1.00;
-        requiredAddons[] =
-        {
-            "A3_Characters_F_BLUFOR"
-        };
+        requiredAddons[] = {};
         units[] = {};
         weapons[] = {};
     };
