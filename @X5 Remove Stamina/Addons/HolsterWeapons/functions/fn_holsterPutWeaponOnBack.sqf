@@ -66,26 +66,37 @@ for "_i" from 1 to ((count _primaryWeapon) - 1) do
     Keep the original attachment method, but use separate lateral
     offsets for the left and right back slots.
 */
-private _sideOffset =
-[
-    [-0.16, -0.03, -0.03],
-    [ 0.16, -0.03, -0.03]
-] select _slotIndex;
+/*
+    AALSSW-style weapon placement.
+
+    The important part here is the weapon-holder orientation.
+    Do NOT use the launcher selection / vectorFromTo calculation:
+    that produces the extreme vertical/sideways placement seen in testing.
+
+    Use the soldier shoulder proxy as the attachment point, then
+    apply the same holder orientation pattern used by the original
+    style of holster scripts.
+*/
+private _selection = ["leftshoulder", "rightshoulder"] select _slotIndex;
 
 private _holder = "Weapon_Empty" createVehicle (getPosATL _unit);
 
 _holder attachTo
 [
     _unit,
-    _sideOffset,
-    "launcher"
+    [0, -0.20, 0],
+    _selection
 ];
+
+_holder setDir 290;
+_holder setVectorUp [0, -1, 0.9];
 
 _holder setVariable ["X5_HolsterWeapons_Holder", true, true];
 
 /*
-    The original AALSSW placement calculation is retained.
-    One EachFrame handler updates both back weapons.
+    Keep the holder attached to the shoulder proxy.
+    No EachFrame vector calculation is needed; attachTo follows
+    the unit's animation automatically.
 */
 private _eh = _unit getVariable ["X5_HolsterWeapons_EachFrameEH", -1];
 
@@ -103,28 +114,6 @@ if (_eh < 0) then
                 removeMissionEventHandler ["EachFrame", _thisEventHandler];
                 _unit setVariable ["X5_HolsterWeapons_EachFrameEH", nil];
             };
-
-            private _dir =
-                (
-                    (_unit selectionPosition "rightShoulder")
-                    vectorAdd [-0.10, -0.11, -0.05]
-                )
-                vectorFromTo
-                (_unit selectionPosition "leftShoulder");
-
-            private _up =
-                (_unit selectionPosition "spine3")
-                vectorFromTo
-                (_unit selectionPosition "launcher");
-
-            {
-                private _holder = _x select 1;
-
-                if (!isNull _holder) then
-                {
-                    _holder setVectorDirAndUp [_dir, _up];
-                };
-            } forEach _slots;
         }
     ];
 
