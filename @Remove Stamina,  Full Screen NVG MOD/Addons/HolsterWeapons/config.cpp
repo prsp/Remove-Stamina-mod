@@ -19,16 +19,16 @@ class CfgFunctions
         {
             file = "\HolsterWeapons\functions";
 
-            class init
+            class holsterInit
             {
                 postInit = 1;
             };
 
-            class setupActions {};
-            class putWeaponOnBack {};
-            class takeWeaponBack {};
-            class hideWeapon {};
-            class cleanup {};
+            class holsterSetupActions {};
+            class holsterPutWeaponOnBack {};
+            class holsterTakeWeaponBack {};
+            class holsterHideWeapon {};
+            class holsterCleanup {};
         };
     };
 };
