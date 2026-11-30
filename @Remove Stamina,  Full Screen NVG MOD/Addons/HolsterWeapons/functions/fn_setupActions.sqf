@@ -16,7 +16,7 @@ private _hideAction = player addAction
     "Hide weapon",
     {
         params ["_target", "_caller"];
-        [_caller] call X5_fnc_hideWeapon;
+        [_caller] call X5_fnc_holsterHideWeapon;
     },
     [],
     0,
@@ -31,7 +31,7 @@ private _putAction = player addAction
     "Put weapon on back",
     {
         params ["_target", "_caller"];
-        [_caller] call X5_fnc_putWeaponOnBack;
+        [_caller] call X5_fnc_holsterPutWeaponOnBack;
     },
     [],
     1,
@@ -46,7 +46,7 @@ private _takeAction = player addAction
     "Take weapon back",
     {
         params ["_target", "_caller"];
-        [_caller] call X5_fnc_takeWeaponBack;
+        [_caller] call X5_fnc_holsterTakeWeaponBack;
     },
     [],
     1,
