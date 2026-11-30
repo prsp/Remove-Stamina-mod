@@ -13,7 +13,7 @@ class CfgPatches
 
 class CfgFunctions
 {
-    class X5
+    class X5Earplugs
     {
         class Earplugs
         {
