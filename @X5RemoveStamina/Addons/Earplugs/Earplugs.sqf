@@ -13,6 +13,7 @@
     - Uses X5-specific namespace variables to avoid conflicts with other mods.
     - Prevents duplicate KeyDown handlers when the script is initialized again.
     - Volume, fade duration and notifications are configurable from X5 Settings.
+    - Notifications automatically hide after 2 seconds.
 */
 
 if (!hasInterface) exitWith {};
@@ -60,6 +61,21 @@ if (_showNotifications) then
         "<t size='1' shadow='1' shadowColor='#000000' align='center'>[PAUSE/BREAK] - INSERT / REMOVE</t>";
 
     hint parseText (_plugsTakenHint + "<br/>" + _howtoHint);
+
+    private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
+    missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
+
+    [_hintToken] spawn
+    {
+        params ["_token"];
+
+        sleep 4;
+
+        if ((missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) isEqualTo _token) then
+        {
+            hintSilent "";
+        };
+    };
 };
 
 /*
@@ -90,6 +106,21 @@ private _eh = _display displayAddEventHandler
                 {
                     hintSilent parseText
                     "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS REMOVED</t>";
+
+                    private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
+                    missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
+
+                    [_hintToken] spawn
+                    {
+                        params ["_token"];
+
+                        sleep 2;
+
+                        if ((missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) isEqualTo _token) then
+                        {
+                            hintSilent "";
+                        };
+                    };
                 };
             };
 
@@ -103,6 +134,21 @@ private _eh = _display displayAddEventHandler
                 {
                     hintSilent parseText
                     "<t color='#ff9d00' size='1.2' shadow='1' shadowColor='#000000' align='center'>EARPLUGS FITTED</t>";
+
+                    private _hintToken = (missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) + 1;
+                    missionNamespace setVariable ["X5_Earplugs_HintToken", _hintToken];
+
+                    [_hintToken] spawn
+                    {
+                        params ["_token"];
+
+                        sleep 2;
+
+                        if ((missionNamespace getVariable ["X5_Earplugs_HintToken", 0]) isEqualTo _token) then
+                        {
+                            hintSilent "";
+                        };
+                    };
                 };
             };
 
