@@ -5,12 +5,10 @@
     Standalone - no CBA dependency.
 
     Purpose:
-    - Disable Stamina for the player.
-    - Disable Fatigue for the player.
-    - Disable Stamina/Fatigue for AI teammates in the player's group.
-    - Reset current fatigue to zero.
-    - Re-apply the settings after Respawn.
-    - Apply the settings to AI that join the group later.
+    - Apply configurable stamina, fatigue and aim stability settings.
+    - Apply selected settings to AI teammates in the player's group.
+    - Re-apply selected settings after Respawn.
+    - Apply selected settings to AI that join the group later.
 */
 
 if (!hasInterface) exitWith {};
@@ -34,11 +32,17 @@ private _applyToCurrentGroup =
 {
     private _group = group player;
 
+    if (missionNamespace getVariable ["X5_RemoveStamina_AffectAI", true]) then
     {
-        [_x] call _applyToLocalUnit;
-    } forEach (units _group);
+        {
+            [_x] call _applyToLocalUnit;
+        } forEach (units _group);
+    };
 
-    if (isNil {_group getVariable "X5_RemoveStamina_UnitJoinedEH"}) then
+    if (
+        missionNamespace getVariable ["X5_RemoveStamina_AffectAI", true]
+        && {isNil {_group getVariable "X5_RemoveStamina_UnitJoinedEH"}}
+    ) then
     {
         private _eh = _group addEventHandler
         [
@@ -46,7 +50,10 @@ private _applyToCurrentGroup =
             {
                 params ["_group", "_newUnit"];
 
-                if (local _newUnit) then
+                if (
+                    missionNamespace getVariable ["X5_RemoveStamina_AffectAI", true]
+                    && {local _newUnit}
+                ) then
                 {
                     [_newUnit] call X5_fnc_disableUnit;
                 };
@@ -66,33 +73,42 @@ player addEventHandler
     {
         params ["_unit"];
 
-        [_unit] call X5_fnc_disableUnit;
-
-        private _group = group _unit;
-
+        if (missionNamespace getVariable ["X5_RemoveStamina_ReapplyOnRespawn", true]) then
         {
-            if (local _x) then
+            [_unit] call X5_fnc_disableUnit;
+
+            if (missionNamespace getVariable ["X5_RemoveStamina_AffectAI", true]) then
             {
-                [_x] call X5_fnc_disableUnit;
-            };
-        } forEach (units _group);
+                private _group = group _unit;
 
-        if (isNil {_group getVariable "X5_RemoveStamina_UnitJoinedEH"}) then
-        {
-            private _eh = _group addEventHandler
-            [
-                "UnitJoined",
                 {
-                    params ["_group", "_newUnit"];
-
-                    if (local _newUnit) then
+                    if (local _x) then
                     {
-                        [_newUnit] call X5_fnc_disableUnit;
+                        [_x] call X5_fnc_disableUnit;
                     };
-                }
-            ];
+                } forEach (units _group);
 
-            _group setVariable ["X5_RemoveStamina_UnitJoinedEH", _eh];
+                if (isNil {_group getVariable "X5_RemoveStamina_UnitJoinedEH"}) then
+                {
+                    private _eh = _group addEventHandler
+                    [
+                        "UnitJoined",
+                        {
+                            params ["_group", "_newUnit"];
+
+                            if (
+                                missionNamespace getVariable ["X5_RemoveStamina_AffectAI", true]
+                                && {local _newUnit}
+                            ) then
+                            {
+                                [_newUnit] call X5_fnc_disableUnit;
+                            };
+                        }
+                    ];
+
+                    _group setVariable ["X5_RemoveStamina_UnitJoinedEH", _eh];
+                };
+            };
         };
     }
 ];
