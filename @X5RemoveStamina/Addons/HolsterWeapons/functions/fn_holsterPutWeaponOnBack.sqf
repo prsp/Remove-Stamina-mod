@@ -98,42 +98,61 @@ _holder setVariable ["X5_HolsterWeapons_Holder", true, true];
     Slot 0 = exact original orientation.
     Slot 1 = mirrored shoulder direction for the second rifle.
 */
-private _eh = addMissionEventHandler
-[
-    "EachFrame",
-    {
-        params ["_unit", "_holder", "_slotIndex"];
+private _eh = _unit getVariable ["X5_HolsterWeapons_EachFrameEH", -1];
 
-        if (isNull _unit || {isNull _holder}) exitWith {};
-
-        private _rightShoulder = _unit selectionPosition "rightShoulder";
-        private _leftShoulder = _unit selectionPosition "leftshoulder";
-        private _spine3 = _unit selectionPosition "spine3";
-        private _launcher = _unit selectionPosition "launcher";
-
-        if (_slotIndex == 0) then
+if (_eh < 0) then
+{
+    _eh = addMissionEventHandler
+    [
+        "EachFrame",
         {
-            _holder setVectorDirAndUp
-            [
-                ((_rightShoulder vectorAdd [-0.10, -0.11, -0.05])
-                    vectorFromTo
-                _leftShoulder),
-                _spine3 vectorFromTo _launcher
-            ];
+            private _unit = player;
+            private _slots = _unit getVariable ["X5_HolsterWeapons_Slots", []];
+
+            if ((count _slots) == 0) exitWith
+            {
+                removeMissionEventHandler ["EachFrame", _thisEventHandler];
+                _unit setVariable ["X5_HolsterWeapons_EachFrameEH", nil];
+            };
+
+            {
+                private _holder = _x select 1;
+                private _slotIndex = _x select 2;
+
+                if (!isNull _holder) then
+                {
+                    private _rightShoulder = _unit selectionPosition "rightShoulder";
+                    private _leftShoulder = _unit selectionPosition "leftshoulder";
+                    private _spine3 = _unit selectionPosition "spine3";
+                    private _launcher = _unit selectionPosition "launcher";
+
+                    if (_slotIndex == 0) then
+                    {
+                        _holder setVectorDirAndUp
+                        [
+                            ((_rightShoulder vectorAdd [-0.10, -0.11, -0.05])
+                                vectorFromTo
+                            _leftShoulder),
+                            _spine3 vectorFromTo _launcher
+                        ];
+                    }
+                    else
+                    {
+                        _holder setVectorDirAndUp
+                        [
+                            ((_leftShoulder vectorAdd [0.10, -0.11, -0.05])
+                                vectorFromTo
+                            _rightShoulder),
+                            _spine3 vectorFromTo _launcher
+                        ];
+                    };
+                };
+            } forEach _slots;
         }
-        else
-        {
-            _holder setVectorDirAndUp
-            [
-                ((_leftShoulder vectorAdd [0.10, -0.11, -0.05])
-                    vectorFromTo
-                _rightShoulder),
-                _spine3 vectorFromTo _launcher
-            ];
-        };
-    },
-    [_unit, _holder, _slotIndex]
-];
+    ];
+
+    _unit setVariable ["X5_HolsterWeapons_EachFrameEH", _eh];
+};
 
 _man action ["PutWeapon", _holder, primaryWeapon _man];
 
