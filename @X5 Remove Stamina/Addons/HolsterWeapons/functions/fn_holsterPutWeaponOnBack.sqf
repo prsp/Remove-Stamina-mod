@@ -1,10 +1,13 @@
 /*
     X5 Holster Weapons
-    Stores the current primary weapon and displays it on the unit's back.
+    Stores the current primary weapon and displays it vertically
+    against the player's back.
 
-    Uses Weapon_Empty as a persistent weapon holder.
-    The holder receives the complete weaponsItems configuration so
-    the weapon and its attachments/magazine state are preserved.
+    The weapon holder is attached to Spine3 so it follows the
+    character's upper-body movement instead of being attached to
+    the launcher proxy.
+
+    Position/orientation are relative to the player's model space.
 */
 
 params ["_unit"];
@@ -37,36 +40,32 @@ private _holder = createVehicle
 
 _holder addWeaponWithAttachmentsCargoGlobal [_primaryData, 1];
 
-_holder attachTo [_unit, [0.05, -0.03, -0.03], "launcher"];
+/*
+    Attach to the upper back.
+    In player model space:
+    X = left/right
+    Y = back/front
+    Z = down/up
+
+    Negative Y moves the holder toward the back.
+    The weapon's long axis is rotated vertically so the barrel
+    points upward, matching the normal rifle-on-back appearance.
+*/
+_holder attachTo
+[
+    _unit,
+    [0.12, -0.08, 0.05],
+    "Spine3",
+    true
+];
+
+_holder setVectorDirAndUp
+[
+    [0, 0, 1],
+    [0, 1, 0]
+];
 
 _unit setVariable ["X5_HolsterWeapons_Weapon", _primaryData];
 _unit setVariable ["X5_HolsterWeapons_Holder", _holder];
 
 _unit removeWeapon _weapon;
-
-/*
-    Keep the holder aligned with the character's back.
-    Weapon_Empty contains the actual weapon model, so no helper unit
-    or temporary animation is required.
-*/
-private _eh = addMissionEventHandler
-[
-    "EachFrame",
-    {
-        private _unit = player;
-        private _holder = _unit getVariable ["X5_HolsterWeapons_Holder", objNull];
-
-        if (isNull _holder) exitWith
-        {
-            removeMissionEventHandler ["EachFrame", _thisEventHandler];
-        };
-
-        _holder setVectorDirAndUp
-        [
-            vectorDir _unit,
-            vectorUp _unit
-        ];
-    }
-];
-
-_unit setVariable ["X5_HolsterWeapons_EachFrameEH", _eh];
