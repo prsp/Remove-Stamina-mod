@@ -141,7 +141,7 @@ class X5_SettingsDialog
             x = 0.275;
             y = 0.425;
             w = 0.45;
-            h = 0.055;
+            h = 0.075;
             colorBackground[] = {0.055,0.055,0.055,1};
         };
 
@@ -150,8 +150,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.275;
             y = 0.505;
-            w = 0.30;
-            h = 0.055;
+            w = 0.45;
+            h = 0.075;
             colorBackground[] = {0.08,0.08,0.08,1};
         };
 
@@ -160,8 +160,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.275;
             y = 0.585;
-            w = 0.30;
-            h = 0.055;
+            w = 0.45;
+            h = 0.075;
             colorBackground[] = {0.055,0.055,0.055,1};
         };
 
@@ -170,8 +170,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.275;
             y = 0.665;
-            w = 0.30;
-            h = 0.055;
+            w = 0.45;
+            h = 0.075;
             colorBackground[] = {0.08,0.08,0.08,1};
         };
 
@@ -222,7 +222,7 @@ class X5_SettingsDialog
             x = 0.665;
             y = 0.355;
             w = 0.040;
-            h = 0.030;
+            h = 0.040;
         };
 
         class RemoveFatigueLabel : RscText
@@ -230,8 +230,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.435;
-            w = 0.21;
-            h = 0.028;
+            w = 0.32;
+            h = 0.034;
             text = "REMOVE FATIGUE";
             colorText[] = {1,1,1,1};
             sizeEx = 0.019;
@@ -243,8 +243,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.470;
-            w = 0.21;
-            h = 0.020;
+            w = 0.32;
+            h = 0.025;
             text = "Disable fatigue effects";
             colorText[] = {0.60,0.60,0.60,1};
             sizeEx = 0.014;
@@ -255,8 +255,8 @@ class X5_SettingsDialog
             idc = 1002;
             x = 0.665;
             y = 0.435;
-            w = 0.030;
-            h = 0.030;
+            w = 0.040;
+            h = 0.040;
         };
 
         class NoWeaponSwayLabel : RscText
@@ -264,8 +264,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.515;
-            w = 0.21;
-            h = 0.028;
+            w = 0.32;
+            h = 0.034;
             text = "NO WEAPON SWAY";
             colorText[] = {1,1,1,1};
             sizeEx = 0.019;
@@ -277,8 +277,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.550;
-            w = 0.21;
-            h = 0.020;
+            w = 0.32;
+            h = 0.025;
             text = "Maximum aim stability";
             colorText[] = {0.60,0.60,0.60,1};
             sizeEx = 0.014;
@@ -288,9 +288,9 @@ class X5_SettingsDialog
         {
             idc = 1003;
             x = 0.665;
-            y = 0.495;
-            w = 0.030;
-            h = 0.030;
+            y = 0.515;
+            w = 0.040;
+            h = 0.040;
         };
 
         class AffectAI_Label : RscText
@@ -298,8 +298,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.595;
-            w = 0.21;
-            h = 0.028;
+            w = 0.32;
+            h = 0.034;
             text = "AFFECT AI TEAMMATES";
             colorText[] = {1,1,1,1};
             sizeEx = 0.019;
@@ -311,8 +311,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.630;
-            w = 0.21;
-            h = 0.020;
+            w = 0.32;
+            h = 0.025;
             text = "Apply settings to group AI";
             colorText[] = {0.60,0.60,0.60,1};
             sizeEx = 0.014;
@@ -322,9 +322,9 @@ class X5_SettingsDialog
         {
             idc = 1004;
             x = 0.665;
-            y = 0.555;
-            w = 0.030;
-            h = 0.030;
+            y = 0.595;
+            w = 0.040;
+            h = 0.040;
         };
 
         class ReapplyRespawnLabel : RscText
@@ -332,8 +332,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.675;
-            w = 0.21;
-            h = 0.028;
+            w = 0.32;
+            h = 0.034;
             text = "REAPPLY ON RESPAWN";
             colorText[] = {1,1,1,1};
             sizeEx = 0.019;
@@ -345,8 +345,8 @@ class X5_SettingsDialog
             idc = -1;
             x = 0.295;
             y = 0.710;
-            w = 0.21;
-            h = 0.020;
+            w = 0.32;
+            h = 0.025;
             text = "Restore settings after death";
             colorText[] = {0.60,0.60,0.60,1};
             sizeEx = 0.014;
@@ -356,18 +356,18 @@ class X5_SettingsDialog
         {
             idc = 1005;
             x = 0.665;
-            y = 0.615;
-            w = 0.030;
-            h = 0.030;
+            y = 0.675;
+            w = 0.040;
+            h = 0.040;
         };
 
         class Save : RscButton
         {
             idc = 2001;
-            x = 0.375;
+            x = 0.295;
             y = 0.750;
             w = 0.18;
-            h = 0.040;
+            h = 0.050;
             text = "SAVE SETTINGS";
             colorText[] = {1,1,1,1};
             colorBackground[] = {0.55,0.34,0.05,1};
@@ -384,7 +384,7 @@ class X5_SettingsDialog
             x = 0.485;
             y = 0.750;
             w = 0.18;
-            h = 0.040;
+            h = 0.050;
             text = "CANCEL";
             colorText[] = {0.85,0.85,0.85,1};
             colorBackground[] = {0.12,0.12,0.12,1};
