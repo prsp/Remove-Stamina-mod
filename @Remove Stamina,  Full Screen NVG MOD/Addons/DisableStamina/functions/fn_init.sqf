@@ -70,7 +70,7 @@ call _applyToCurrentGroup;
 
 player addAction
 [
-    "<t color='#FFFFFF'>X5 Remove Stamina Settings</t>",
+    <t color='#FF3333' shadow='2'>X5 Remove Stamina Settings</t>,
     {
         [] call X5_fnc_openSettings;
     },
@@ -128,7 +128,7 @@ player addEventHandler
 
         _unit addAction
         [
-            "<t color='#FFFFFF'>X5 Remove Stamina Settings</t>",
+            <t color='#FF3333' shadow='2'>X5 Remove Stamina Settings</t>,
             {
                 [] call X5_fnc_openSettings;
             },
