@@ -1,7 +1,7 @@
 name = "X5 Remove Stamina";
 author = "X5XFiRE";
 
-picture = "logo.paa";
+picture = "picture.jpg";
 logoSmall = "logo.paa";
 logo = "logo.paa";
 
