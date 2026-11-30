@@ -28,3 +28,25 @@ private _settings = [
         _control cbSetChecked (missionNamespace getVariable [_name, true]);
     };
 } forEach _settings;
+
+private _volumeSlider = findDisplay 5870 displayCtrl 1101;
+private _fadeSlider = findDisplay 5870 displayCtrl 1102;
+
+if (!isNull _volumeSlider) then
+{
+    _volumeSlider sliderSetRange [0, 1];
+    _volumeSlider sliderSetPosition (missionNamespace getVariable ["X5_Earplugs_Volume", 0.20]);
+};
+
+if (!isNull _fadeSlider) then
+{
+    _fadeSlider sliderSetRange [0.5, 5];
+    _fadeSlider sliderSetPosition (missionNamespace getVariable ["X5_Earplugs_FadeDuration", 2]);
+};
+
+private _notificationControl = findDisplay 5870 displayCtrl 1006;
+
+if (!isNull _notificationControl) then
+{
+    _notificationControl cbSetChecked (missionNamespace getVariable ["X5_Earplugs_ShowNotifications", true]);
+};
