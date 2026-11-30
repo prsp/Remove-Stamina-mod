@@ -1,19 +1,26 @@
 # X5 Holster Weapons
 
-Standalone weapon holster / weapon-on-back system.
+Standalone weapon-on-back / holster system ported from the legacy `AALSSW.sqf` script.
 
-This feature is kept separate from X5 Remove Stamina because the stamina, fatigue and weapon sway systems are already complete.
+## Current actions
+
+- Hide weapon
+- Put primary weapon on back
+- Take primary weapon back
+- Preserve the primary weapon's saved weapon items
+- Recreate the holster actions after respawn
+- Clean up the back weapon holder on death
+
+## Source
+
+The implementation is based on the supplied legacy `AALSSW.sqf` script. The original mission-level `[] execVM "AALSSW.sqf";` entry point has been replaced by the X5 addon function system.
 
 ## Status
 
-Development / porting old The Day After Zero weapon-on-back scripts.
+**Development / first addon port.**
 
-## Planned
+The first port focuses on the core weapon-on-back flow. The legacy inventory-interrupt, vehicle-specific handling and some legacy animation/network behavior have not yet been fully ported.
 
-- Holster primary weapon
-- Restore / draw primary weapon
-- Preserve weapon magazines and attachments
-- Multiplayer-safe locality handling
-- Respawn handling
+Test with vanilla weapons first before expanding compatibility with complex weapon mods.
 
-No implementation has been added yet.
+No CBA dependency.
