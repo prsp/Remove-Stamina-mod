@@ -2,9 +2,12 @@
     X5 Holster Weapons
     Creates the player actions used by the holster system.
 
-    The action conditions are intentionally simple.
-    Weapon-state validation is handled by the called functions.
-    This avoids nested string parsing issues in addAction conditions.
+    Actions are always registered once, but their conditions control
+    which action is visible for the current weapon state.
+
+    - Put weapon on back: primary weapon available and not holstered.
+    - Take weapon back: a primary weapon is currently holstered.
+    - Hide weapon: only when a handgun is currently equipped.
 */
 
 if (!hasInterface) exitWith {};
@@ -28,7 +31,7 @@ private _hideAction = player addAction
     false,
     true,
     "",
-    "vehicle _target == _target"
+    "vehicle _target == _target && {currentWeapon _target != ''} && {currentWeapon _target == handgunWeapon _target}"
 ];
 
 private _putAction = player addAction
@@ -43,7 +46,7 @@ private _putAction = player addAction
     false,
     true,
     "",
-    "vehicle _target == _target"
+    "vehicle _target == _target && {primaryWeapon _target != ''} && {isNil {_target getVariable ['X5_HolsterWeapons_Weapon', nil]}}"
 ];
 
 private _takeAction = player addAction
@@ -58,7 +61,7 @@ private _takeAction = player addAction
     false,
     true,
     "",
-    "vehicle _target == _target"
+    "vehicle _target == _target && {!isNil {_target getVariable ['X5_HolsterWeapons_Weapon', nil]}}"
 ];
 
 player setVariable
