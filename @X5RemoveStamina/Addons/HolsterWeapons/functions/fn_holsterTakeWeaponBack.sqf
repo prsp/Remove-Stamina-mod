@@ -121,25 +121,37 @@ if ((count _slots) > 0) then
                 _unit setVariable ["X5_HolsterWeapons_EachFrameEH", nil];
             };
 
-            private _dir =
-                (
-                    (_unit selectionPosition "rightShoulder")
-                    vectorAdd [-0.10, -0.11, -0.05]
-                )
-                vectorFromTo
-                (_unit selectionPosition "leftShoulder");
-
-            private _up =
-                (_unit selectionPosition "spine3")
-                vectorFromTo
-                (_unit selectionPosition "launcher");
-
             {
                 private _holder = _x select 1;
+                private _slotIndex = _x select 2;
 
                 if (!isNull _holder) then
                 {
-                    _holder setVectorDirAndUp [_dir, _up];
+                    private _rightShoulder = _unit selectionPosition "rightShoulder";
+                    private _leftShoulder = _unit selectionPosition "leftshoulder";
+                    private _spine3 = _unit selectionPosition "spine3";
+                    private _launcher = _unit selectionPosition "launcher";
+
+                    if (_slotIndex == 0) then
+                    {
+                        _holder setVectorDirAndUp
+                        [
+                            ((_rightShoulder vectorAdd [-0.10, -0.11, -0.05])
+                                vectorFromTo
+                            _leftShoulder),
+                            _spine3 vectorFromTo _launcher
+                        ];
+                    }
+                    else
+                    {
+                        _holder setVectorDirAndUp
+                        [
+                            ((_leftShoulder vectorAdd [0.10, -0.11, -0.05])
+                                vectorFromTo
+                            _rightShoulder),
+                            _spine3 vectorFromTo _launcher
+                        ];
+                    };
                 };
             } forEach _slots;
         }
