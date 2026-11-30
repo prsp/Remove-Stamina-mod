@@ -22,9 +22,18 @@ class CfgFunctions
         {
             file = "\DisableStamina\functions";
 
+            class settings
+            {
+                preInit = 1;
+            };
+
             class init
             {
                 postInit = 1;
+            };
+
+            class refresh
+            {
             };
 
             class disableUnit
