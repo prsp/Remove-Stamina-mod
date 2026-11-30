@@ -7,6 +7,7 @@ if (!hasInterface) exitWith {};
 if (isNull player) exitWith {};
 
 private _oldActions = player getVariable ["X5_HolsterWeapons_Actions", []];
+
 {
     player removeAction _x;
 } forEach _oldActions;
@@ -23,7 +24,7 @@ private _hideAction = player addAction
     false,
     true,
     "buldTerrainShowNode",
-    "(vehicle _target == _target) && {currentWeapon _target != ""} && {currentWeapon _target != binocular _target}"
+    "vehicle _target == _target && currentWeapon _target != "" && currentWeapon _target != binocular _target"
 ];
 
 private _putAction = player addAction
@@ -38,7 +39,7 @@ private _putAction = player addAction
     false,
     true,
     "SwitchWeapon",
-    "(vehicle _target == _target) && {isNil {_target getVariable ""X5_HolsterWeapons_Weapon""}} && {primaryWeapon _target != ""}"
+    "vehicle _target == _target && primaryWeapon _target != "" && isNil { _target getVariable [""X5_HolsterWeapons_Weapon"", nil] }"
 ];
 
 private _takeAction = player addAction
@@ -53,10 +54,11 @@ private _takeAction = player addAction
     false,
     true,
     "SwitchWeapon",
-    "(vehicle _target == _target) && {!isNil {_target getVariable ""X5_HolsterWeapons_Weapon""}}"
+    "vehicle _target == _target && !isNil { _target getVariable [""X5_HolsterWeapons_Weapon"", nil] }"
 ];
 
-player setVariable [
+player setVariable
+[
     "X5_HolsterWeapons_Actions",
     [_hideAction, _putAction, _takeAction]
 ];
