@@ -9,6 +9,7 @@
     - Apply selected settings to AI teammates in the player's group.
     - Re-apply selected settings after Respawn.
     - Apply selected settings to AI that join the group later.
+    - Provide an in-game standalone settings dialog.
 */
 
 if (!hasInterface) exitWith {};
@@ -67,6 +68,20 @@ private _applyToCurrentGroup =
 [player] call _applyToLocalUnit;
 call _applyToCurrentGroup;
 
+player addAction
+[
+    "<t color='#FFFFFF'>X5 Remove Stamina Settings</t>",
+    {
+        [] call X5_fnc_openSettings;
+    },
+    nil,
+    10,
+    false,
+    true,
+    "User1",
+    "true"
+];
+
 player addEventHandler
 [
     "Respawn",
@@ -110,5 +125,19 @@ player addEventHandler
                 };
             };
         };
+
+        _unit addAction
+        [
+            "<t color='#FFFFFF'>X5 Remove Stamina Settings</t>",
+            {
+                [] call X5_fnc_openSettings;
+            },
+            nil,
+            10,
+            false,
+            true,
+            "User1",
+            "true"
+        ];
     }
 ];
