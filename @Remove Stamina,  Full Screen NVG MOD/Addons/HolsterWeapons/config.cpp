@@ -17,7 +17,7 @@ class CfgFunctions
     {
         class HolsterWeapons
         {
-            file = "\\HolsterWeapons\\functions";
+            file = "\HolsterWeapons\functions";
 
             class init
             {
