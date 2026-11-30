@@ -7,7 +7,7 @@ class CfgPatches
 		weapons[]={};
 		requiredVersion=1;
 		requiredAddons[]={"A3_Characters_F_BLUFOR","Extended_EventHandlers","cba_main"};
-		author[] = {"XFiRE ARMY"};
+		author[] = {"X5XFiRE"};
 	};
 };
 class Extended_PreInit_EventHandlers
