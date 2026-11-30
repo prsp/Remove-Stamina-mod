@@ -41,7 +41,7 @@ if (
         ["Remove Stamina", "Disable stamina for the player and affected AI."],
         _category,
         true,
-        1,
+        0,
         {
             call X5_fnc_refresh
         }
@@ -53,7 +53,7 @@ if (
         ["Remove Fatigue", "Disable fatigue and reset current fatigue to zero."],
         _category,
         true,
-        1,
+        0,
         {
             call X5_fnc_refresh
         }
@@ -65,7 +65,7 @@ if (
         ["No Weapon Sway", "Set Custom Aim Coefficient to 0 for affected units."],
         _category,
         true,
-        1,
+        0,
         {
             call X5_fnc_refresh
         }
@@ -77,7 +77,7 @@ if (
         ["Affect AI Teammates", "Apply the selected effects to local AI teammates in the player's group."],
         _category,
         true,
-        1,
+        0,
         {
             call X5_fnc_refresh
         }
@@ -89,7 +89,7 @@ if (
         ["Reapply on Respawn", "Re-apply the selected effects after the player respawns."],
         _category,
         true,
-        1,
+        0,
         {
             call X5_fnc_refresh
         }
