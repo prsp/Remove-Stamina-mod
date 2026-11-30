@@ -14,7 +14,11 @@ private _defaults = [
     ["X5_RemoveStamina_RemoveFatigue", true],
     ["X5_RemoveStamina_NoWeaponSway", true],
     ["X5_RemoveStamina_AffectAI", true],
-    ["X5_RemoveStamina_ReapplyOnRespawn", true]
+    ["X5_RemoveStamina_ReapplyOnRespawn", true],
+
+    ["X5_Earplugs_Volume", 0.20],
+    ["X5_Earplugs_FadeDuration", 2],
+    ["X5_Earplugs_ShowNotifications", true]
 ];
 
 {
