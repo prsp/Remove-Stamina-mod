@@ -97,7 +97,7 @@ private _repackedTypes = 0;
         private _freeSlots = [];
 
         {
-            private _container = _x;
+            private _container = _x select 3;
             private _index = _freeSlots findIf
             {
                 (_x select 0) isEqualTo _container
@@ -109,9 +109,27 @@ private _repackedTypes = 0;
             }
             else
             {
-                (_freeSlots select _index) set [1, ((_freeSlots select _index) select 1) + 1];
+                (_freeSlots select _index) set
+                [
+                    1,
+                    ((_freeSlots select _index) select 1) + 1
+                ];
             };
-        } forEach (_entries apply {_x select 3});
+        } forEach _entries;
+
+        /*
+            Get the unique containers affected by this magazine class.
+        */
+        private _affectedContainers = [];
+
+        {
+            private _container = _x select 3;
+
+            if !(_container in _affectedContainers) then
+            {
+                _affectedContainers pushBack _container;
+            };
+        } forEach _entries;
 
         /*
             Rebuild only the magazine cargo of affected containers.
@@ -125,17 +143,15 @@ private _repackedTypes = 0;
 
             private _remainingMags = _originalMags select
             {
-                private _mag = _x;
-                private _isRepackTarget = (_mag select 0) isEqualTo _class;
+                private _magClass = _x select 0;
+                private _magAmmo = _x select 1;
 
-                if (!_isRepackTarget) exitWith {true};
+                if (_magClass isNotEqualTo _class) exitWith {true};
 
-                private _magAmmo = _mag select 1;
-                private _isPartialTarget =
+                !(
                     (_magAmmo >= 0)
-                    && {_magAmmo < _capacity};
-
-                !_isPartialTarget
+                    && {_magAmmo < _capacity}
+                )
             };
 
             clearMagazineCargo _container;
@@ -144,11 +160,11 @@ private _repackedTypes = 0;
                 _x params ["_magClass", "_ammo"];
                 _container addMagazineAmmoCargo [_magClass, _ammo, 1];
             } forEach _remainingMags;
-        } forEach (_entries apply {_x select 3} arrayIntersect (_entries apply {_x select 3}));
+        } forEach _affectedContainers;
 
         /*
             Put the consolidated magazines back into the slots that were
-            freed by the partial magazines. No extra magazines are created.
+            freed by the partial magazines.
         */
         private _outputMags = [];
 
@@ -167,26 +183,28 @@ private _repackedTypes = 0;
 
             private _placed = false;
 
+            for "_i" from 0 to ((count _freeSlots) - 1) do
             {
-                if ((_x select 1) > 0) then
+                private _slotInfo = _freeSlots select _i;
+                private _container = _slotInfo select 0;
+                private _slotsAvailable = _slotInfo select 1;
+
+                if (_slotsAvailable > 0) then
                 {
-                    private _container = _x select 0;
                     _container addMagazineAmmoCargo [_magClass, _ammo, 1];
 
-                    _x set [1, (_x select 1) - 1];
+                    _slotInfo set [1, _slotsAvailable - 1];
                     _placed = true;
-                    breakOut "X5_MagazineRepack_Place";
-                };
-            } forEach _freeSlots;
 
-            if (!_placed) then
-            {
-                /*
-                    This should never happen because the number of output
-                    magazines can never exceed the number of partial
-                    magazines removed.
-                */
+                    break;
+                };
             };
+
+            /*
+                This should never happen because the number of output
+                magazines can never exceed the number of partial
+                magazines removed.
+            */
         } forEach _outputMags;
 
         _repackedCount = _repackedCount + (count _entries);
