@@ -66,6 +66,13 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         {_expectedTotal = _expectedTotal + _x} forEach _startCounts;
 
         /*
+            ACE3-style repack animation.
+            "Gear" is an inventory/gear interaction animation and does
+            not perform a weapon reload by itself.
+        */
+        _unit playActionNow "Gear";
+
+        /*
             Temporarily unload partial magazines from weapons.
 
             ACE3 uses the same principle: a loaded partial magazine
