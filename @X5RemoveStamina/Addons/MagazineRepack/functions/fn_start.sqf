@@ -1,8 +1,12 @@
 /*
     X5 Magazine Repack
-    Starts a repack session for each eligible magazine classname.
-    The loaded weapon magazines are excluded. Only inventory magazines
-    returned by magazinesAmmo are considered.
+    Starts a repack session per eligible magazine classname.
+
+    The implementation follows ACE3's safe workflow:
+    snapshot -> simulate -> validate -> commit -> verify.
+
+    Only inventory magazines are changed. Loaded weapon magazines
+    are excluded and remain untouched.
 */
 
 if (!hasInterface || {isNull player} || {!alive player}) exitWith {};
@@ -34,7 +38,7 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         private _class = _x;
         private _capacity = getNumber (configFile >> "CfgMagazines" >> _class >> "count");
 
-        // Snapshot only carried magazines, not loaded weapon magazines.
+        // Snapshot the inventory magazines of this exact classname.
         private _snapshot = (magazinesAmmo _unit) select
         {
             (_x select 0) isEqualTo _class
@@ -48,56 +52,55 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         private _expectedTotal = 0;
         {_expectedTotal = _expectedTotal + _x} forEach _startCounts;
 
-        private _events = [_capacity, _startCounts] call X5MagazineRepack_fnc_simulate;
+        // ACE3-style simulation transfers ammo from low-count mags to high-count mags.
+        private _finalCounts = [_capacity, _startCounts] call X5MagazineRepack_fnc_simulate;
 
-        if (_events isEqualTo []) then {continue};
+        if (_finalCounts isEqualTo []) then {continue};
 
-        // Verify exact ammo multiset still exists before any inventory mutation.
-        private _current = (magazinesAmmo _unit) select
-        {
-            (_x select 0) isEqualTo _class
-        };
-        private _currentCounts = _current apply {_x select 1};
+        private _simulatedTotal = 0;
+        {_simulatedTotal = _simulatedTotal + _x} forEach _finalCounts;
 
-        private _checkCounts = +_startCounts;
-        private _liveCounts = +_currentCounts;
-        _checkCounts sort true;
-        _liveCounts sort true;
-
-        if !(_checkCounts isEqualTo _liveCounts) then
+        if (_simulatedTotal != _expectedTotal) then
         {
             _interrupted = true;
         }
         else
         {
-            // Derive the final magazine state from the simulated transfers.
-            private _finalCounts = +_startCounts;
+            // Verify that the inventory has not changed since snapshot.
+            private _liveSnapshot = (magazinesAmmo _unit) select
             {
-                _finalCounts = +(_x select 1);
-            } forEach _events;
+                (_x select 0) isEqualTo _class
+                && {(_x select 1) > 0}
+                && {(_x select 1) < _capacity}
+            };
 
-            private _finalTotal = 0;
-            {_finalTotal = _finalTotal + _x} forEach _finalCounts;
+            private _liveCounts = _liveSnapshot apply {_x select 1};
+            private _beforeSorted = +_startCounts;
+            private _liveSorted = +_liveCounts;
+            _beforeSorted sort true;
+            _liveSorted sort true;
 
-            // Do not commit if the simulation ever changes the total.
-            if (_finalTotal != _expectedTotal) then
+            if !(_beforeSorted isEqualTo _liveSorted) then
             {
                 _interrupted = true;
             }
             else
             {
-                // Replace only this classname in inventory. Do not touch loaded magazines.
+                /*
+                    Commit:
+                    remove only the inventory magazines of this classname,
+                    then recreate the simulated result explicitly.
+
+                    Weapon-loaded magazines are not included by magazinesAmmo
+                    and are therefore not touched by removeMagazines.
+                */
                 _unit removeMagazines _class;
 
-                private _commitOK = true;
                 {
-                    if (_x > 0) then
-                    {
-                        _unit addMagazine [_class, _x];
-                    };
+                    _unit addMagazine [_class, _x];
                 } forEach _finalCounts;
 
-                // Verify resulting ammo total and magazine count.
+                // Verify total ammo after commit.
                 private _after = (magazinesAmmo _unit) select
                 {
                     (_x select 0) isEqualTo _class
@@ -108,16 +111,11 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
 
                 if (_afterTotal != _expectedTotal) then
                 {
-                    _commitOK = false;
-                };
-
-                if (_commitOK) then
-                {
-                    _completed = _completed + 1;
+                    _interrupted = true;
                 }
                 else
                 {
-                    _interrupted = true;
+                    _completed = _completed + 1;
                 };
             };
         };
