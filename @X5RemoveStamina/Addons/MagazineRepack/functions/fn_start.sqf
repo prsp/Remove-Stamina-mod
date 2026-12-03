@@ -277,7 +277,7 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         };
     };
 
-    titleText [parseText _message, "PLAIN DOWN"];
+    titleText [_message, "PLAIN DOWN"];
     sleep 1.5;
     titleFadeOut 1;
 };
