@@ -40,6 +40,7 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
     private _completed = 0;
     private _interrupted = false;
     private _selectedWeaponWasRepacked = false;
+    private _selectedMagazineClass = "";
 
     {
         if (!alive _unit || {!local _unit}) exitWith {_interrupted = true};
@@ -106,6 +107,7 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
                         if (_selectedWeapon isEqualTo currentWeapon _unit) then
                         {
                             _selectedWeaponWasRepacked = true;
+                            _selectedMagazineClass = _class;
                         };
                     };
                 }
@@ -210,19 +212,19 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
     {
         if (_selectedWeapon isEqualTo primaryWeapon _unit) then
         {
-            _unit addPrimaryWeaponItem (_classes select 0);
+            _unit addPrimaryWeaponItem _selectedMagazineClass;
         }
         else
         {
             if (_selectedWeapon isEqualTo handgunWeapon _unit) then
             {
-                _unit addHandgunItem (_classes select 0);
+                _unit addHandgunItem _selectedMagazineClass;
             }
             else
             {
                 if (_selectedWeapon isEqualTo secondaryWeapon _unit) then
                 {
-                    _unit addSecondaryWeaponItem (_classes select 0);
+                    _unit addSecondaryWeaponItem _selectedMagazineClass;
                 };
             };
         };
