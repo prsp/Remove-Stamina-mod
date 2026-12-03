@@ -9,72 +9,53 @@
     - Only exact same magazine classnames are combined.
     - Only partial magazines are repacked.
     - Full magazines are preserved.
+    - Total ammunition is preserved.
 */
 
 if (!hasInterface) exitWith {};
 if (isNull player) exitWith {};
 if (!alive player) exitWith {};
 
-private _containers =
-[
-    uniformContainer player,
-    vestContainer player,
-    backpackContainer player
-];
-
-_containers = _containers select {!isNull _x};
-
-if (_containers isEqualTo []) exitWith
-{
-    hintSilent parseText "<t color='#FF3333' size='1.2' shadow='2' align='center'>NO MAGAZINES TO REPACK</t>";
-};
-
 /*
-    Collect partial magazines from cargo.
-    Each entry:
-    [magazineClass, ammo, capacity, container]
+    magazinesAmmoFull gives us:
+    [magazineClass, ammo, isLoaded, magazineType, location, id, creator]
+
+    We explicitly filter by location so weapon magazines are never
+    included in the repack operation.
 */
-private _partialMags = [];
+private _allMags = magazinesAmmoFull [player, true];
 
+private _partialMags = _allMags select
 {
-    private _container = _x;
+    private _class = _x select 0;
+    private _ammo = _x select 1;
+    private _loaded = _x select 2;
+    private _location = _x select 4;
 
-    {
-        _x params ["_magClass", "_ammo"];
+    private _capacity = getNumber
+    (
+        configFile
+        >> "CfgMagazines"
+        >> _class
+        >> "count"
+    );
 
-        private _capacity = getNumber
-        (
-            configFile
-            >> "CfgMagazines"
-            >> _magClass
-            >> "count"
-        );
-
-        if (
-            _capacity > 1
-            && {_ammo >= 0}
-            && {_ammo < _capacity}
-        ) then
-        {
-            _partialMags pushBack
-            [
-                _magClass,
-                _ammo,
-                _capacity,
-                _container
-            ];
-        };
-    } forEach magazinesAmmoCargo _container;
-} forEach _containers;
+    !_loaded
+    && {_location in ["Uniform", "Vest", "Backpack"]}
+    && {_capacity > 1}
+    && {_ammo >= 0}
+    && {_ammo < _capacity}
+};
 
 if (_partialMags isEqualTo []) exitWith
 {
-    hintSilent parseText "<t color='#FF3333' size='1.2' shadow='2' align='center'>NO PARTIAL MAGAZINES</t>";
+    hintSilent parseText
+    "<t color='#FF3333' size='1.2' shadow='2' align='center'>NO PARTIAL MAGAZINES</t>";
 };
 
 /*
-    Build a list of magazine classes that have at least
-    two partial magazines available for repacking.
+    Group partial magazines by exact classname.
+    Only classes with at least two partial magazines are repacked.
 */
 private _classes = [];
 
@@ -100,11 +81,18 @@ private _classes = [];
 
 if (_classes isEqualTo []) exitWith
 {
-    hintSilent parseText "<t color='#FF3333' size='1.2' shadow='2' align='center'>NOTHING TO REPACK</t>";
+    hintSilent parseText
+    "<t color='#FF3333' size='1.2' shadow='2' align='center'>NOTHING TO REPACK</t>";
 };
 
-private _repackedMagazines = 0;
-private _repackedTypes = 0;
+/*
+    Calculate the final result for each magazine class before
+    changing the player's inventory.
+
+    Each result:
+    [class, fullMagCount, remainingAmmo]
+*/
+private _results = [];
 
 {
     private _class = _x;
@@ -115,117 +103,154 @@ private _repackedTypes = 0;
             (_x select 0) isEqualTo _class
         };
 
-    private _capacity = _entries select 0 select 2;
+    private _capacity = getNumber
+    (
+        configFile
+        >> "CfgMagazines"
+        >> _class
+        >> "count"
+    );
+
     private _totalAmmo = 0;
 
-    /*
-        Same principle as the reference script:
-        combine all ammo from the selected partial magazines first.
-    */
     {
         _totalAmmo = _totalAmmo + (_x select 1);
     } forEach _entries;
 
-    private _fullMags = floor (_totalAmmo / _capacity);
+    private _fullMagCount = floor (_totalAmmo / _capacity);
     private _remainingAmmo = _totalAmmo mod _capacity;
 
-    /*
-        Find every container that contains a partial magazine
-        of this exact class.
-    */
-    private _affectedContainers = [];
+    _results pushBack
+    [
+        _class,
+        _fullMagCount,
+        _remainingAmmo
+    ];
+} forEach _classes;
 
+/*
+    Snapshot every magazine in the three player containers.
+
+    We remove only the partial magazines that are actually being
+    repacked. Everything else is restored unchanged.
+*/
+private _containers =
+[
+    uniformContainer player,
+    vestContainer player,
+    backpackContainer player
+];
+
+_containers = _containers select {!isNull _x};
+
+private _repackTargets = [];
+
+{
+    private _class = _x select 0;
+
+    if !(_class in _repackTargets) then
     {
-        private _container = _x select 3;
-
-        if !(_container in _affectedContainers) then
-        {
-            _affectedContainers pushBack _container;
-        };
-    } forEach _entries;
-
-    /*
-        Rebuild each affected container's magazine cargo.
-        This removes the original partial magazines without using
-        negative addMagazineAmmoCargo, which was causing duplication.
-    */
-    {
-        private _container = _x;
-        private _originalMags = magazinesAmmoCargo _container;
-        private _keepMags = [];
-
-        {
-            _x params ["_magClass", "_ammo"];
-
-            private _isTargetPartial =
-                (_magClass isEqualTo _class)
-                && {_ammo >= 0}
-                && {_ammo < _capacity};
-
-            if (!_isTargetPartial) then
-            {
-                _keepMags pushBack [_magClass, _ammo];
-            };
-        } forEach _originalMags;
-
-        clearMagazineCargo _container;
-
-        {
-            _x params ["_magClass", "_ammo"];
-            _container addMagazineAmmoCargo
-            [
-                _magClass,
-                _ammo,
-                1
-            ];
-        } forEach _keepMags;
-    } forEach _affectedContainers;
-
-    /*
-        Add the consolidated result back to the player's
-        available magazine cargo.
-
-        Number of output magazines can never exceed the number
-        of partial magazines that were removed.
-    */
-    private _outputMags = [];
-
-    for "_i" from 1 to _fullMags do
-    {
-        _outputMags pushBack [_class, _capacity];
+        _repackTargets pushBack _class;
     };
+} forEach _classes;
 
-    if (_remainingAmmo > 0) then
-    {
-        _outputMags pushBack [_class, _remainingAmmo];
-    };
-
-    private _targetContainer = _affectedContainers select 0;
+{
+    private _container = _x;
+    private _originalMags = magazinesAmmoCargo _container;
+    private _keepMags = [];
 
     {
         _x params ["_magClass", "_ammo"];
 
-        _targetContainer addMagazineAmmoCargo
+        private _isTargetPartial =
+            (_magClass in _repackTargets)
+            && {_ammo >= 0}
+            && {
+                _ammo <
+                getNumber
+                (
+                    configFile
+                    >> "CfgMagazines"
+                    >> _magClass
+                    >> "count"
+                )
+            };
+
+        if (!_isTargetPartial) then
+        {
+            _keepMags pushBack [_magClass, _ammo];
+        };
+    } forEach _originalMags;
+
+    /*
+        Clear and rebuild the cargo.
+        This is deliberately done before adding the repacked
+        magazines, so the original partial magazines cannot remain
+        and duplicate the result.
+    */
+    clearMagazineCargo _container;
+
+    {
+        _x params ["_magClass", "_ammo"];
+
+        _container addMagazineAmmoCargo
         [
             _magClass,
             _ammo,
             1
         ];
-    } forEach _outputMags;
+    } forEach _keepMags;
+} forEach _containers;
 
-    _repackedMagazines = _repackedMagazines + (count _entries);
+/*
+    Create the consolidated magazines directly on the player.
+    addMagazine [class, ammo] is used instead of addMagazines /
+    addMagazineAmmoCargo for the new magazines so the exact ammo
+    count is explicitly assigned to each resulting magazine.
+*/
+private _repackedMagazines = 0;
+private _repackedTypes = 0;
+
+{
+    _x params
+    [
+        "_class",
+        "_fullMagCount",
+        "_remainingAmmo"
+    ];
+
+    for "_i" from 1 to _fullMagCount do
+    {
+        player addMagazine [_class, getNumber
+        (
+            configFile
+            >> "CfgMagazines"
+            >> _class
+            >> "count"
+        )];
+
+        _repackedMagazines = _repackedMagazines + 1;
+    };
+
+    if (_remainingAmmo > 0) then
+    {
+        player addMagazine [_class, _remainingAmmo];
+        _repackedMagazines = _repackedMagazines + 1;
+    };
+
     _repackedTypes = _repackedTypes + 1;
-} forEach _classes;
+} forEach _results;
 
 if (_repackedTypes > 0) then
 {
     hintSilent parseText format
     [
-        "<t color='#FF3333' size='1.2' shadow='2' align='center'>MAGAZINES REPACKED</t><br/><t color='#FFFFFF' size='0.9' shadow='2' align='center'>%1 magazines consolidated</t>",
+        "<t color='#FF3333' size='1.2' shadow='2' align='center'>MAGAZINES REPACKED</t><br/><t color='#FFFFFF' size='0.9' shadow='2' align='center'>%1 magazines created</t>",
         _repackedMagazines
     ];
 }
 else
 {
-    hintSilent parseText "<t color='#FF3333' size='1.2' shadow='2' align='center'>NOTHING TO REPACK</t>";
+    hintSilent parseText
+    "<t color='#FF3333' size='1.2' shadow='2' align='center'>NOTHING TO REPACK</t>";
 };
