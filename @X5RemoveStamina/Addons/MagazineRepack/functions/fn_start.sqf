@@ -76,21 +76,30 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
 
             if (_loaded && {_magClass isEqualTo _class}) then
             {
-                private _removed = false;
+                /*
+                    These remove*WeaponItem commands do not return a
+                    reliable boolean value. Do not assign their return
+                    value to a variable.
+                */
+                private _removed = true;
 
                 switch (_type) do
                 {
                     case 1:
                     {
-                        _removed = _unit removePrimaryWeaponItem _class;
+                        _unit removePrimaryWeaponItem _class;
                     };
                     case 2:
                     {
-                        _removed = _unit removeHandgunItem _class;
+                        _unit removeHandgunItem _class;
                     };
                     case 4:
                     {
-                        _removed = _unit removeSecondaryWeaponItem _class;
+                        _unit removeSecondaryWeaponItem _class;
+                    };
+                    default
+                    {
+                        _removed = false;
                     };
                 };
 
