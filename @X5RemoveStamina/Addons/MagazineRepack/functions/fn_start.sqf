@@ -1,18 +1,24 @@
 /*
     X5 Magazine Repack
-    Starts a repack session per eligible magazine classname.
+    ACE3-inspired workflow.
 
-    The implementation follows ACE3's safe workflow:
-    snapshot -> simulate -> validate -> commit -> verify.
+    Important:
+    magazinesAmmoFull includes loaded magazines.
+    Partial loaded magazines are temporarily moved to inventory,
+    exactly like ACE3 does, so the current 23/30 magazine can
+    participate in the repack.
 
-    Only inventory magazines are changed. Loaded weapon magazines
-    are excluded and remain untouched.
+    After the repack, the selected weapon is reloaded from the
+    resulting inventory.
 */
 
 if (!hasInterface || {isNull player} || {!alive player}) exitWith {};
 if (player getVariable ["X5_MagazineRepack_Busy", false]) exitWith {};
 
 private _unit = player;
+private _selectedWeapon = currentWeapon _unit;
+private _selectedMuzzle = currentMuzzle _unit;
+
 private _eligibleClasses = [_unit] call X5MagazineRepack_fnc_canRepack;
 
 if (_eligibleClasses isEqualTo []) exitWith
@@ -24,13 +30,16 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
 
 [
     _unit,
-    _eligibleClasses
+    _eligibleClasses,
+    _selectedWeapon,
+    _selectedMuzzle
 ] spawn
 {
-    params ["_unit", "_classes"];
+    params ["_unit", "_classes", "_selectedWeapon", "_selectedMuzzle"];
 
     private _completed = 0;
     private _interrupted = false;
+    private _selectedWeaponWasRepacked = false;
 
     {
         if (!alive _unit || {!local _unit}) exitWith {_interrupted = true};
@@ -38,8 +47,11 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         private _class = _x;
         private _capacity = getNumber (configFile >> "CfgMagazines" >> _class >> "count");
 
-        // Snapshot the inventory magazines of this exact classname.
-        private _snapshot = (magazinesAmmo _unit) select
+        /*
+            Snapshot all partial magazines of this classname.
+            This includes loaded magazines.
+        */
+        private _snapshot = (magazinesAmmoFull _unit) select
         {
             (_x select 0) isEqualTo _class
             && {(_x select 1) > 0}
@@ -52,70 +64,135 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         private _expectedTotal = 0;
         {_expectedTotal = _expectedTotal + _x} forEach _startCounts;
 
-        // ACE3-style simulation transfers ammo from low-count mags to high-count mags.
-        private _finalCounts = [_capacity, _startCounts] call X5MagazineRepack_fnc_simulate;
+        /*
+            Temporarily unload partial magazines from weapons.
 
-        if (_finalCounts isEqualTo []) then {continue};
+            ACE3 uses the same principle: a loaded partial magazine
+            must be moved into inventory before it can participate.
+        */
+        {
+            _x params ["_magClass", "_ammo", "_loaded", "_type"];
 
-        private _simulatedTotal = 0;
-        {_simulatedTotal = _simulatedTotal + _x} forEach _finalCounts;
+            if (_loaded && {_magClass isEqualTo _class}) then
+            {
+                private _removed = false;
 
-        if (_simulatedTotal != _expectedTotal) then
+                switch (_type) do
+                {
+                    case 1:
+                    {
+                        _removed = _unit removePrimaryWeaponItem _class;
+                    };
+                    case 2:
+                    {
+                        _removed = _unit removeHandgunItem _class;
+                    };
+                    case 4:
+                    {
+                        _removed = _unit removeSecondaryWeaponItem _class;
+                    };
+                };
+
+                if (_removed) then
+                {
+                    _unit addMagazine [_class, _ammo];
+
+                    if (
+                        _selectedWeapon isEqualTo (primaryWeapon _unit)
+                        || {_selectedWeapon isEqualTo (handgunWeapon _unit)}
+                        || {_selectedWeapon isEqualTo (secondaryWeapon _unit)}
+                    ) then
+                    {
+                        if (_selectedWeapon isEqualTo currentWeapon _unit) then
+                        {
+                            _selectedWeaponWasRepacked = true;
+                        };
+                    };
+                }
+                else
+                {
+                    _interrupted = true;
+                };
+            };
+        } forEach _snapshot;
+
+        if (_interrupted) exitWith {};
+
+        /*
+            Re-read the inventory after unloading.
+            The partial magazines must now all be in inventory.
+        */
+        private _liveSnapshot = (magazinesAmmo _unit) select
+        {
+            (_x select 0) isEqualTo _class
+            && {(_x select 1) > 0}
+            && {(_x select 1) < _capacity}
+        };
+
+        private _liveCounts = _liveSnapshot apply {_x select 1};
+        private _liveSorted = +_liveCounts;
+        private _startSorted = +_startCounts;
+        _liveSorted sort true;
+        _startSorted sort true;
+
+        if !(_liveSorted isEqualTo _startSorted) then
         {
             _interrupted = true;
         }
         else
         {
-            // Verify that the inventory has not changed since snapshot.
-            private _liveSnapshot = (magazinesAmmo _unit) select
-            {
-                (_x select 0) isEqualTo _class
-                && {(_x select 1) > 0}
-                && {(_x select 1) < _capacity}
-            };
+            private _finalCounts = [_capacity, _startCounts] call X5MagazineRepack_fnc_simulate;
 
-            private _liveCounts = _liveSnapshot apply {_x select 1};
-            private _beforeSorted = +_startCounts;
-            private _liveSorted = +_liveCounts;
-            _beforeSorted sort true;
-            _liveSorted sort true;
-
-            if !(_beforeSorted isEqualTo _liveSorted) then
+            if (_finalCounts isEqualTo []) then
             {
                 _interrupted = true;
             }
             else
             {
-                /*
-                    Commit:
-                    remove only the inventory magazines of this classname,
-                    then recreate the simulated result explicitly.
+                private _simulatedTotal = 0;
+                {_simulatedTotal = _simulatedTotal + _x} forEach _finalCounts;
 
-                    Weapon-loaded magazines are not included by magazinesAmmo
-                    and are therefore not touched by removeMagazines.
-                */
-                _unit removeMagazines _class;
-
-                {
-                    _unit addMagazine [_class, _x];
-                } forEach _finalCounts;
-
-                // Verify total ammo after commit.
-                private _after = (magazinesAmmo _unit) select
-                {
-                    (_x select 0) isEqualTo _class
-                };
-
-                private _afterTotal = 0;
-                {_afterTotal = _afterTotal + (_x select 1)} forEach _after;
-
-                if (_afterTotal != _expectedTotal) then
+                if (_simulatedTotal != _expectedTotal) then
                 {
                     _interrupted = true;
                 }
                 else
                 {
-                    _completed = _completed + 1;
+                    /*
+                        Remove only the partial inventory magazines that
+                        were part of this snapshot. Full magazines and
+                        unrelated magazine classes are untouched.
+                    */
+                    private _removeCount = count _liveSnapshot;
+
+                    for "_i" from 1 to _removeCount do
+                    {
+                        _unit removeMagazine _class;
+                    };
+
+                    /*
+                        Create exactly the simulated final magazines.
+                    */
+                    {
+                        _unit addMagazine [_class, _x];
+                    } forEach _finalCounts;
+
+                    private _after = (magazinesAmmo _unit) select
+                    {
+                        (_x select 0) isEqualTo _class
+                    };
+
+                    private _afterTotal = 0;
+                    {_afterTotal = _afterTotal + (_x select 1)} forEach _after;
+
+                    if (_afterTotal != _expectedTotal) then
+                    {
+                        _interrupted = true;
+                    }
+                    else
+                    {
+                        _completed = _completed + 1;
+                    };
                 };
             };
         };
@@ -123,6 +200,35 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         if (_interrupted) exitWith {};
         uiSleep 0.05;
     } forEach _classes;
+
+    /*
+        Put a resulting magazine back into the selected weapon.
+        This is what makes a 23/30 current magazine become 30/30
+        after repack instead of leaving the weapon empty.
+    */
+    if (!_interrupted && {_selectedWeaponWasRepacked} && {_selectedWeapon != ""}) then
+    {
+        if (_selectedWeapon isEqualTo primaryWeapon _unit) then
+        {
+            _unit addPrimaryWeaponItem (_classes select 0);
+        }
+        else
+        {
+            if (_selectedWeapon isEqualTo handgunWeapon _unit) then
+            {
+                _unit addHandgunItem (_classes select 0);
+            }
+            else
+            {
+                if (_selectedWeapon isEqualTo secondaryWeapon _unit) then
+                {
+                    _unit addSecondaryWeaponItem (_classes select 0);
+                };
+            };
+        };
+
+        reload _unit;
+    };
 
     _unit setVariable ["X5_MagazineRepack_Busy", false];
 
