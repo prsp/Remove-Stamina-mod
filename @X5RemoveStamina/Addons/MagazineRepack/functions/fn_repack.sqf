@@ -90,31 +90,104 @@ private _repackedTypes = 0;
         private _remainingAmmo = _totalAmmo mod _capacity;
 
         /*
-            Remove the exact partial magazines from their original
-            containers. Negative addMagazineAmmoCargo is supported
-            for removing magazines with a matching ammo count.
+            Count how many partial magazines were removed from each
+            container. These slots become available for the repacked
+            magazines.
         */
-        {
-            private _container = _x select 3;
-            private _ammo = _x select 1;
+        private _freeSlots = [];
 
-            _container addMagazineAmmoCargo [_class, _ammo, -1];
-        } forEach _entries;
+        {
+            private _container = _x;
+            private _index = _freeSlots findIf
+            {
+                (_x select 0) isEqualTo _container
+            };
+
+            if (_index < 0) then
+            {
+                _freeSlots pushBack [_container, 1];
+            }
+            else
+            {
+                (_freeSlots select _index) set [1, ((_freeSlots select _index) select 1) + 1];
+            };
+        } forEach (_entries apply {_x select 3});
 
         /*
-            Add the consolidated magazines back to the player's
-            inventory. Because the source magazines were removed first,
-            the resulting magazine count is never greater than before.
+            Rebuild only the magazine cargo of affected containers.
+            This avoids relying on negative addMagazineAmmoCargo, which
+            can leave the original partial magazine in place and cause
+            duplication.
         */
-        if (_fullMags > 0) then
         {
-            player addMagazines [_class, _fullMags];
+            private _container = _x;
+            private _originalMags = magazinesAmmoCargo _container;
+
+            private _remainingMags = _originalMags select
+            {
+                private _mag = _x;
+                private _isRepackTarget = (_mag select 0) isEqualTo _class;
+
+                if (!_isRepackTarget) exitWith {true};
+
+                private _magAmmo = _mag select 1;
+                private _isPartialTarget =
+                    (_magAmmo >= 0)
+                    && {_magAmmo < _capacity};
+
+                !_isPartialTarget
+            };
+
+            clearMagazineCargo _container;
+
+            {
+                _x params ["_magClass", "_ammo"];
+                _container addMagazineAmmoCargo [_magClass, _ammo, 1];
+            } forEach _remainingMags;
+        } forEach (_entries apply {_x select 3} arrayIntersect (_entries apply {_x select 3}));
+
+        /*
+            Put the consolidated magazines back into the slots that were
+            freed by the partial magazines. No extra magazines are created.
+        */
+        private _outputMags = [];
+
+        for "_i" from 1 to _fullMags do
+        {
+            _outputMags pushBack [_class, _capacity];
         };
 
         if (_remainingAmmo > 0) then
         {
-            player addMagazine [_class, _remainingAmmo];
+            _outputMags pushBack [_class, _remainingAmmo];
         };
+
+        {
+            _x params ["_magClass", "_ammo"];
+
+            private _placed = false;
+
+            {
+                if ((_x select 1) > 0) then
+                {
+                    private _container = _x select 0;
+                    _container addMagazineAmmoCargo [_magClass, _ammo, 1];
+
+                    _x set [1, (_x select 1) - 1];
+                    _placed = true;
+                    breakOut "X5_MagazineRepack_Place";
+                };
+            } forEach _freeSlots;
+
+            if (!_placed) then
+            {
+                /*
+                    This should never happen because the number of output
+                    magazines can never exceed the number of partial
+                    magazines removed.
+                */
+            };
+        } forEach _outputMags;
 
         _repackedCount = _repackedCount + (count _entries);
         _repackedTypes = _repackedTypes + 1;
