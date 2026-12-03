@@ -261,38 +261,7 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
     _unit setVariable ["X5_MagazineRepack_Busy", false];
 
     /*
-        X5 Repack notification.
-        Uses titleText + titleFadeOut so the message does not remain
-        permanently on screen.
+        Repack status is intentionally silent.
+        No center-screen notification is shown.
     */
-    private _message = "";
-
-    if (_interrupted) then
-    {
-        _message = "<t color='#FF3333' size='1.1' shadow='2' align='center'>REPACK INTERRUPTED</t>";
-    }
-    else
-    {
-        if (_completed > 0) then
-        {
-            _message = format
-            [
-                "<t color='#FF3333' size='1.1' shadow='2' align='center'>MAGAZINES REPACKED</t><br/><t color='#FFFFFF' size='0.9' shadow='2' align='center'>%1 magazine type(s) processed</t>",
-                _completed
-            ];
-        }
-        else
-        {
-            _message = "<t color='#FF3333' size='1.1' shadow='2' align='center'>NOTHING TO REPACK</t>";
-        };
-    };
-
-    /*
-        titleText supports Structured Text when the fourth parameter
-        is true. Keep the message as a STRING so Arma can parse the
-        <t> formatting itself.
-    */
-    titleText [_message, "PLAIN DOWN", -1, true, true];
-    sleep 1.5;
-    titleFadeOut 1;
 };
