@@ -250,15 +250,22 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
 
     _unit setVariable ["X5_MagazineRepack_Busy", false];
 
+    /*
+        X5 Repack notification.
+        Uses titleText + titleFadeOut so the message does not remain
+        permanently on screen.
+    */
+    private _message = "";
+
     if (_interrupted) then
     {
-        hintSilent parseText "<t color='#FF3333' size='1.1' shadow='2' align='center'>REPACK INTERRUPTED</t>";
+        _message = "<t color='#FF3333' size='1.1' shadow='2' align='center'>REPACK INTERRUPTED</t>";
     }
     else
     {
         if (_completed > 0) then
         {
-            hintSilent parseText format
+            _message = format
             [
                 "<t color='#FF3333' size='1.1' shadow='2' align='center'>MAGAZINES REPACKED</t><br/><t color='#FFFFFF' size='0.9' shadow='2' align='center'>%1 magazine type(s) processed</t>",
                 _completed
@@ -266,7 +273,11 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         }
         else
         {
-            hintSilent parseText "<t color='#FF3333' size='1.1' shadow='2' align='center'>NOTHING TO REPACK</t>";
+            _message = "<t color='#FF3333' size='1.1' shadow='2' align='center'>NOTHING TO REPACK</t>";
         };
     };
+
+    titleText [parseText _message, "PLAIN DOWN"];
+    sleep 1.5;
+    titleFadeOut 1;
 };
