@@ -23,7 +23,17 @@ private _eligibleClasses = [_unit] call X5MagazineRepack_fnc_canRepack;
 
 if (_eligibleClasses isEqualTo []) exitWith
 {
-    hintSilent parseText "<t color='#FF3333' size='1.1' shadow='2' align='center'>NOTHING TO REPACK</t>";
+    /*
+        Nothing to repack uses the same temporary notification system
+        as the completed/failed states, so it does not remain on screen.
+    */
+    cutText
+    [
+        parseText "<t color='#FF3333' size='1.1' shadow='2' align='center'>NOTHING TO REPACK</t>",
+        "PLAIN DOWN",
+        1.5,
+        true
+    ];
 };
 
 _unit setVariable ["X5_MagazineRepack_Busy", true];
