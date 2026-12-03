@@ -277,7 +277,10 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
         };
     };
 
-    titleText [_message, "PLAIN DOWN"];
-    sleep 1.5;
-    titleFadeOut 1;
+    /*
+        cutText accepts Structured Text, so the color/size/alignment
+        markup is rendered correctly and the notification fades out
+        automatically after the display duration.
+    */
+    cutText [parseText _message, "PLAIN DOWN", 1.5, true];
 };
