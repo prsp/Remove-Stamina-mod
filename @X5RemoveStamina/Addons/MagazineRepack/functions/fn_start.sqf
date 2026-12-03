@@ -278,9 +278,11 @@ _unit setVariable ["X5_MagazineRepack_Busy", true];
     };
 
     /*
-        cutText accepts Structured Text, so the color/size/alignment
-        markup is rendered correctly and the notification fades out
-        automatically after the display duration.
+        titleText supports Structured Text when the fourth parameter
+        is true. Keep the message as a STRING so Arma can parse the
+        <t> formatting itself.
     */
-    cutText [parseText _message, "PLAIN DOWN", 1.5, true];
+    titleText [_message, "PLAIN DOWN", -1, true, true];
+    sleep 1.5;
+    titleFadeOut 1;
 };
