@@ -15,11 +15,11 @@ class CfgFunctions
 {
     class X5MagazineRepack
     {
-        tag = "X5";
+        tag = "X5MagazineRepack";
 
         class MagazineRepack
         {
-            file = "\\MagazineRepack\\functions";
+            file = "\MagazineRepack\functions";
 
             class init
             {
